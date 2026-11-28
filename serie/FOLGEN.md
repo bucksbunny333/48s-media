@@ -298,3 +298,5 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 > 28.11. 12:32: „Wie lange wirklich?“ live – YouTube AYICPevQ1qk · TikTok 7713183185340747047 · Instagram DgSJyoTh5Xa (KI-Label; vidIQ meldete „inconclusive“, Reel aber online – nicht erneut gepostet). vidIQ-YouTube: 2 Uploads heute übrig. Kommentare an Lukas geschickt (kein Chrome).
 
 > 28.11. 18:31: „Welches Eiswasser?“ live – YouTube 1VtLuLDWF38 · TikTok 7713275956399590695 (vidIQ 8b8e8de0) · Instagram DgSy8_AKIx1 (KI-Label). Erinnerung nannte noch das verworfene Fragen-Video – bewusst das Ersatzvideo (uploadId f0349199) gepostet; Entwurf beec5459 bleibt unveröffentlicht. vidIQ-YouTube: 1 Upload heute übrig (21:00). Kommentare an Lukas geschickt.
+
+> 28.11. 21:03: „Knapp gescheitert“ live – YouTube hQlW5PO8OXM · TikTok 7713314835953372455 (vidIQ 7907bb2e) · Instagram DgTEJFVIFmb (KI-Label). vidIQ-YouTube-Kontingent 3/3 verbraucht (Reset 29.11. 09:00). tmp/-Dateien des 28.11. entfernt. Kommentare an Lukas geschickt.
