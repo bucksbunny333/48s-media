@@ -296,3 +296,5 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 - Prozess: Cloud-Absicherungs-Tasks (create_trigger) im geplanten Lauf nicht erlaubt (braucht Lukas' Freigabe) → stattdessen Erinnerungen in dieser Sitzung um 12:50/18:50/21:20.
 
 > 28.11. 12:32: „Wie lange wirklich?“ live – YouTube AYICPevQ1qk · TikTok 7713183185340747047 · Instagram DgSJyoTh5Xa (KI-Label; vidIQ meldete „inconclusive“, Reel aber online – nicht erneut gepostet). vidIQ-YouTube: 2 Uploads heute übrig. Kommentare an Lukas geschickt (kein Chrome).
+
+> 28.11. 18:31: „Welches Eiswasser?“ live – YouTube 1VtLuLDWF38 · TikTok 7713275956399590695 (vidIQ 8b8e8de0) · Instagram DgSy8_AKIx1 (KI-Label). Erinnerung nannte noch das verworfene Fragen-Video – bewusst das Ersatzvideo (uploadId f0349199) gepostet; Entwurf beec5459 bleibt unveröffentlicht. vidIQ-YouTube: 1 Upload heute übrig (21:00). Kommentare an Lukas geschickt.
