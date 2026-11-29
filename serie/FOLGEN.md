@@ -324,3 +324,5 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 - Safe Zone: je 12–17 Standbilder mit roten Sperrzonen; korrigiert: Tafel-Überschrift über Linie B, Einzel-Tags „EINGEWEIHT“ überlappend, Bens Blase „ICH SEHE A.“ über Nachbarn (12:30); Pfannen-Label „25 MIN WEG“ in der Button-Ecke, Badge „FAST JEDER“ über Karte, Kartentexte über Buchstaben-Kreis (18:30); Balken-Label „×1,59“ in der Button-Ecke, Ben lief durch die Pflanze (21:00) → ok.
 - Ton: Tom Magic, eleven_v3, 1 Take/Satz (45 Takes, ~2.780 Zeichen), Starts aus gemessenen Dauern (fit.py), atempo 1,00 / 1,10 / 1,08; −14,3 / −13,8 / −14,0 LUFS; Musik Sidechain; SFX auf jedem Wechsel.
 - Mechaniken neu (Linien-Tafel + Figurenreihe, Waage, Topfpflanze/Wochen-Raster) → bis 06.12. gesperrt.
+
+> 29.11. 12:33: „Würdest du mitlügen?“ live – YouTube zW5OA_AByRg · TikTok 7713554264143973665 (vidIQ 1f2bae63) · Instagram DgUusyAJwCy (KI-Label). vidIQ-YouTube: 2 Uploads heute übrig (18:30, 21:00). Kommentare an Lukas geschickt (kein Chrome).
