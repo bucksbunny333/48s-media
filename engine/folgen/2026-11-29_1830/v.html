@@ -1,0 +1,114 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#000;font-family:Inter;color:#fff;overflow:hidden;position:relative}
+svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#flash{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920"></svg><div id="flash"></div>
+<script src="rig.js"></script><script src="poses.js"></script><script src="kit.js"></script><script src="h.js"></script><script src="k27.js"></script><script src="k29.js"></script><script src="timing.js"></script>
+<script>
+// „Welchen Job nimmst du?“ – Stutzer & Frey (2008), Scand. J. Econ. 110(2): Pendler-Paradox (SOEP)
+window.DUR=61.0; const PAY=S[12]; const SAVE=58.5; const HV=(location.hash||'#A').slice(1);
+const GOLD='#ffcc4d';
+// ---------- Jobkarten
+function jobCard(t,i,o,m={}){if(o<=0)return'';const cx=[290,790][i],cy=585,w=440,h=230;const hl=m.hl===i,win=m.win===i,dim=m.dim===i;const col=win?GREEN:(hl?YEL:'#2a3444');
+ let s=`<g opacity="${o*(dim?0.4:1)}" transform="translate(${cx},${cy}) scale(${hl?1.04:1})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="26" fill="${win?'#0f2a17':'#0b0f16'}" stroke="${col}" stroke-width="${hl||win?9:5}"/>`;
+ s+=`<circle cx="${-w/2+48}" cy="${-h/2+48}" r="28" fill="${col}"/>`+txt(-w/2+48,-h/2+59,'AB'[i],32,(hl||win)?'#05070c':WHITE,900);
+ s+=txt(-w/2+90,-h/2+58,'JOB '+'AB'[i],28,'#8a93a3',900,1,'start');
+ s+=txt(0,42,['2.000 €','2.500 €'][i],76,WHITE,900)+txt(0,96,m.alt?m.alt[i]:['5 MIN WEG','25 MIN WEG'][i],m.alt?34:38,m.alt?GREEN:(i?RED:'#cfd6e6'),900);
+ return s+'</g>';}
+function badge(x,y,s,col,o,sc=1){if(o<=0)return'';return `<g opacity="${o}" transform="translate(${x},${y}) scale(${sc}) rotate(-6)"><rect x="${-s.length*16-24}" y="-34" width="${s.length*32+48}" height="62" rx="16" fill="${col}"/>${txt(0,12,s,38,'#05070c',900)}</g>`}
+// ---------- Waage auf Bens Händen
+const PX=465, PY=975, AR=340;
+function coin(x,y,c=GOLD){return `<ellipse cx="${x}" cy="${y}" rx="38" ry="12" fill="${c}" stroke="#8a6a10" stroke-width="3"/>`}
+function clockI(x,y,r,min,col=WHITE,o=1){const a=min/60*2*Math.PI;return `<g opacity="${o}"><circle cx="${x}" cy="${y}" r="${r}" fill="#0b0f16" stroke="${col}" stroke-width="${r*0.12}"/><line x1="${x}" y1="${y}" x2="${x+Math.sin(a)*r*0.75}" y2="${y-Math.cos(a)*r*0.75}" stroke="${col}" stroke-width="${r*0.1}" stroke-linecap="round"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y-r*0.5}" stroke="${col}" stroke-width="${r*0.1}" stroke-linecap="round"/></g>`}
+function scale(t,o,st){if(o<=0)return'';const th=st.th*Math.PI/180;const lx=PX-Math.cos(th)*AR,ly=PY-Math.sin(th)*AR,rx=PX+Math.cos(th)*AR,ry=PY+Math.sin(th)*AR;
+ let s=`<g opacity="${o}">`;
+ s+=benAt(PX,1410,Object.assign({},P.cheer,{lua:-165,lla:-5,rua:165,rla:5}),0.9,YEL,0,1,true);
+ s+=`<line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="${WHITE}" stroke-width="12" stroke-linecap="round"/><circle cx="${PX}" cy="${PY}" r="14" fill="${WHITE}"/>`;
+ const pan=(x,y,lab,col)=>`<line x1="${x}" y1="${y}" x2="${x-90}" y2="${y+130}" stroke="#8a93a3" stroke-width="4"/><line x1="${x}" y1="${y}" x2="${x+90}" y2="${y+130}" stroke="#8a93a3" stroke-width="4"/><path d="M${x-110},${y+130} Q${x},${y+185} ${x+110},${y+130} Z" fill="#1a2030" stroke="${col}" stroke-width="6"/>`+txt(Math.min(x,860-lab.length*9.5),y+222,lab,30,col,900);
+ s+=pan(lx,ly,st.lLab||'GELD',GOLD)+pan(rx,ry,st.rLab||'ZEIT',st.rCol||'#cfd6e6');
+ for(let k=0;k<st.coins;k++){const q=st.coinQ?st.coinQ(k):1;if(q<=0)continue;s+=`<g opacity="${cl(q*3)}">`+coin(lx,ly+122-k*14-(1-q)*260,k>=(st.extraFrom??99)?GREEN:GOLD)+'</g>';}
+ if(st.clockO>0)s+=`<g opacity="${st.clockO}">`+(st.glow?`<circle cx="${rx}" cy="${ry+80}" r="90" fill="${GREEN}" opacity=".25"/>`:'')+clockI(rx,ry+82,st.cr||52,st.min||0,st.ccol||WHITE)+'</g>';
+ if(st.clab)s+=txt(rx,ry+20,st.clab,30,st.ccol||WHITE,900);
+ return s+'</g>';}
+function panel(t,a,b){const o=env(t,a,b,0.25,0.25);return o>0?`<rect x="55" y="975" width="820" height="480" rx="30" fill="#05070c" opacity="${0.94*o}" stroke="#2a3444" stroke-width="${4*o}"/>`:''}
+function scaleState(t){const sw=Math.sin(t*2.2)*4;let st={th:sw,coins:4,clockO:1,min:t*8};
+ if(t>=S[2]&&t<S[3]){const k=cl((t-S[2]-0.2)/1.8);st.coins=9;st.coinQ=c=>c<4?1:cl((t-S[2]-0.2-(c-4)*0.3)/0.3);st.th=sw*0.3-12*eio(k);}
+ if(t>=S[3])st.coins=9;
+ if(t>=S[5]&&t<S[6]){st.rLab='22 MIN WEG';st.cr=70;st.min=22;const k=cl((t-S[5]-1.2)/2.4);st.coins=9+Math.round(7*k);st.extraFrom=9;st.coinQ=c=>c<9?1:cl((t-S[5]-1.2-(c-9)*0.34)/0.3);st.th=16*(1-eio(k))-0;st.lLab=k>0.95?'+35 % GELD':'GELD';}
+ if(t>=S[6]&&t<S[7]){st.coins=16;st.extraFrom=9;st.rLab='22 MIN WEG';st.cr=70;st.min=22;st.th=sw*0.3;}
+ if(t>=S[7]&&t<S[8]){st.coins=11;st.rLab='25 MIN WEG';st.cr=78;st.min=25;st.th=14*eio(cl((t-S[7])/0.8))+sw*0.2;st.rCol=RED;st.ccol=RED;}
+ if(t>=S[11]&&t<PAY){st.coins=11;st.clockO=1-cl((t-S[11])/0.8);st.th=-12;}
+ if(t>=PAY){st.coins=11;st.clockO=1;st.glow=true;st.cr=78;st.min=25+(t-PAY)*30;st.ccol=GREEN;st.rCol=GREEN;st.th=-12+24*eio(cl((t-PAY)/0.6));if(t>=S[13])st.th=sw*0.2;}
+ return st;}
+// ---------- Szenen in der Mitte
+function midScenes(t){let s='';
+ // SOEP
+ if(t>=S[3]-0.3&&t<S[5]+0.2){s+=panel(t,S[3],S[5]);
+  const o3=env(t,S[3],S[4],0.25,0.25);if(o3>0){const yr=Math.round(1985+18*cl((t-S[3]-0.3)/3));s+=`<g opacity="${o3}">`+txt(465,1070,'DEUTSCHLAND · SOEP',40,WHITE,900)+txt(465,1190,String(yr),120,YEL,900);
+   for(let i=0;i<60;i++){const q=cl((t-S[3]-0.4-i*0.04)/0.2);const c=i%20,r=Math.floor(i/20);s+=`<circle cx="${135+c*35}" cy="${1290+r*42}" r="11" fill="${WHITE}" opacity="${0.8*q}"/>`;}
+   s+=txt(465,1430,'ZEHNTAUSENDE BEFRAGTE · 1985–2003',28,'#cfd6e6',900,cl((t-S[3]-1.5)/0.3))+'</g>';}
+  const o4=env(t,S[4],S[5],0.25,0.25);if(o4>0){const k=eo(cl((t-S[4]-0.3)/1.2));s+=`<g opacity="${o4}">`+txt(465,1060,'LEBENSZUFRIEDENHEIT (0–10)',34,WHITE,900);
+   [['BIS 10 MIN WEG',7.23,GREEN],['ÜBER 30 MIN WEG',6.99,RED]].forEach(([lab,v,c],i)=>{const y=1150+i*130;s+=txt(95,y,lab,28,'#cfd6e6',900,1,'start')+`<rect x="95" y="${y+16}" width="700" height="44" rx="12" fill="#1a2030"/><rect x="95" y="${y+16}" width="${700*v/10*k}" height="44" rx="12" fill="${c}"/>`+txt(805,y+50,fmt(v*k,2),34,WHITE,900,1,'end');});
+   s+=tag(465,1420,'UND MEHR LOHN GLEICHT ES NICHT AUS',RED,'#05070c',28,cl((t-S[4]-2.4)/0.3))+'</g>';}}
+ // Rechnung Zeit
+ if(t>=S[8]&&t<S[11]+0.2){s+=panel(t,S[8],S[11]);
+  const o8=env(t,S[8],S[9],0.2,0.2);if(o8>0)s+=`<g opacity="${o8}">`+clockI(465,1215,150,t*120,YEL)+'</g>';
+  const o9=env(t,S[9],S[10],0.25,0.25);if(o9>0){const L=[['25 MIN × 2 =','50 MIN/TAG',S[9]+0.2],['× 220','ARBEITSTAGE',S[9]+1.8],['=','183 STUNDEN/JAHR',S[9]+3.6]];
+   s+=`<g opacity="${o9}">`;L.forEach(([a,b,ta],i)=>{const q=eb(cl((t-ta)/0.35));s+=`<g opacity="${cl(q)}" transform="translate(${-40*(1-q)},0)">`+txt(110,1090+i*110,a,46,'#cfd6e6',900,1,'start')+txt(820,1090+i*110,b,i===2?52:46,i===2?RED:WHITE,900,1,'end')+'</g>';});
+   if(t>S[9]+3.6){const v=Math.round(183*eo(cl((t-S[9]-3.6)/1.2)));s+=txt(465,1420,'Beispiel-Rechnung Job B: '+v+' h',26,'#8a93a3',700);}s+='</g>';}
+  const o10=env(t,S[10],S[11],0.25,0.25);if(o10>0){const v=Math.round(7333*eo(cl((t-S[10]-0.2)/1.6)));s+=`<g opacity="${o10}">`+txt(465,1080,'× 40 JAHRE = '+fmt(v)+' STD.',50,WHITE,900);
+   for(let m=0;m<12;m++){const c=m%6,r=Math.floor(m/6);const x=120+c*120,y=1150+r*130;const on=m<10&&t>S[10]+2.2+m*0.22;s+=`<rect x="${x}" y="${y}" width="100" height="110" rx="14" fill="${on?'#3a0d12':'#0b0f16'}" stroke="${on?RED:'#2a3444'}" stroke-width="5"/>`+txt(x+50,y+70,['J','F','M','A','M','J','J','A','S','O','N','D'][m],40,on?RED:'#5c6b85',900);}
+   s+=txt(465,1435,'≈ 10 MONATE · TAG UND NACHT',34,RED,900,cl((t-S[10]-4.6)/0.3))+'</g>';}}
+ return s;}
+window.SFXC=()=>{const c=[[0,'whoosh'],[0.05,'boom']];for(let k=1;k<3;k++)c.push([k*1.0,'tick']);
+ c.push([S[1],'whoosh'],[S[1]+0.3,'pop'],[S[1]+2.0,'buzz'],[S[2],'whoosh']);for(let k=0;k<5;k++)c.push([S[2]+0.2+k*0.3,'pop']);c.push([S[2]+2.2,'ding']);
+ c.push([S[3],'whoosh']);for(let k=0;k<12;k++)c.push([S[3]+0.4+k*0.2,'tick']);c.push([S[4],'whoosh'],[S[4]+0.3,'pop'],[S[4]+2.4,'buzz']);
+ c.push([S[5],'whoosh'],[S[5]+0.4,'boom']);for(let k=0;k<7;k++)c.push([S[5]+1.2+k*0.34,'pop']);c.push([S[5]+3.8,'ding']);
+ c.push([S[6],'whoosh'],[S[6]+0.3,'pop'],[S[7],'whoosh'],[S[7]+0.4,'buzz'],[S[7]+1.6,'pop'],[S[8],'whoosh']);for(let k=0;k<6;k++)c.push([S[8]+0.2+k*0.25,'tick']);
+ c.push([S[9],'whoosh'],[S[9]+0.2,'pop'],[S[9]+1.8,'pop'],[S[9]+3.6,'boom']);
+ c.push([S[10],'whoosh']);for(let m=0;m<10;m++)c.push([S[10]+2.2+m*0.22,'tick']);c.push([S[10]+4.6,'buzz'],[S[11],'whoosh']);
+ for(let k=0;k<8;k++)c.push([S[11]+0.1+k*((PAY-S[11]-0.2)/8),'tick']);
+ c.push([PAY,'boom'],[PAY+0.05,'ding'],[S[13],'whoosh'],[S[13]+0.6,'pop'],[S[13]+1.2,'pop'],[S[14],'whoosh'],[S[14]+0.3,'ding']);
+ c.push([SAVE,'whoosh'],[SAVE+0.2,'pop'],[SAVE+0.8,'ding']);return c;};
+window.render=function(t){let s=bg(t<0.6?0.5*(1-t/0.6)+0.15:(t>S[10]&&t<S[11]?0.35:0),t>=PAY&&t<SAVE?0.55:0);
+ s+=head();
+ // Karten
+ const co=env(t,-1,S[3],0.001,0.3)+env(t,S[5],S[9],0.3,0.3)+env(t,S[11],SAVE,0.3,0.3);
+ let cm={};if(t<S[1])cm={hl:Math.floor(t/1.0)%2};else if(t<S[2])cm={hl:1};else if(t<S[3])cm={win:1};else if(t>=S[7]&&t<S[9])cm={hl:1};else if(t>=S[13])cm={alt:['37 STD. WEG/JAHR','183 STD. WEG/JAHR']};
+ const cards=jobCard(t,0,Math.min(1,co),cm)+jobCard(t,1,Math.min(1,co),cm);
+ if(HV==='B'&&t<S[2])s+=`<g transform="translate(540,585) scale(1.15) translate(-540,-585)">${cards}</g>`;else s+=cards;
+ if(Math.min(1,co)>0){s+=badge(860,470,'+500 €',GREEN,env(t,S[1]+0.3,S[3],0.15,0.3),eb(cl((t-S[1]-0.3)/0.3)));s+=badge(860,700,'+20 MIN',RED,env(t,S[1]+2.0,S[2]+1.2,0.15,0.3),eb(cl((t-S[1]-2.0)/0.3)));
+  s+=badge(790,470,'+25 %',YEL,env(t,S[7]+0.2,S[9],0.15,0.3),eb(cl((t-S[7]-0.2)/0.3)));
+  if(t>=S[7]+1.6&&t<S[9])s+=stampT(t,S[7]+1.6,S[9],'NÖTIG: ÜBER 35 %',RED,540,800,48,-6,1.2);
+  if(t>=S[2]+1.4&&t<S[3])s+=badge(790,745,'FAST JEDER',YEL,cl((t-S[2]-1.4)/0.2),eb(cl((t-S[2]-1.4)/0.3)));
+  if(t>=S[13])s+=txt(465,750,'Tipp: Weg-Stunden aufs Angebot schreiben',26,'#8a93a3',700,cl((t-S[13]-0.6)/0.3));}
+ const so=env(t,-1,SAVE,0.001,0.3)*((t>=S[3]&&t<S[5])||(t>=S[8]&&t<S[11])?0:1)*(t>=S[6]&&t<S[7]?0.25:1);
+ if(HV==='C'&&t<S[2]){}else s+=scale(t,so,scaleState(t));
+ s+=midScenes(t);
+ s+=shareTag(t,S[6]+0.1,S[7],'SCHICK DAS JEMANDEM,','DER ÜBER EINEN JOBWECHSEL NACHDENKT.',1200);
+ s+=LH(t,-1,S[1],300,'WELCHEN JOB NIMMST DU?',72,WHITE)+LH(t,-1,S[1],378,'A ODER B?',64,YEL);
+ s+=L(t,S[1],S[2],300,'B: +500 € IM MONAT.',74,GREEN)+L(t,S[1]+1.9,S[2],378,'ABER: +20 MIN WEG PRO STRECKE.',46,RED);
+ s+=L(t,S[2],S[3],300,'FAST JEDER NIMMT B.',76,WHITE)+L(t,S[2]+1.4,S[3],378,'500 € SIND 500 €.',58,YEL);
+ s+=L(t,S[3],S[4],300,'GEMESSEN IN DEUTSCHLAND.',66,WHITE)+L(t,S[3]+0.6,S[4],378,'ÜBER VIELE JAHRE.',58,YEL);
+ s+=L(t,S[4],S[5],300,'LÄNGER PENDELN =',84,WHITE)+L(t,S[4]+0.6,S[5],378,'UNZUFRIEDENER.',62,RED);
+ s+=L(t,S[5],S[6],300,'22 MIN WEG =',96,WHITE)+L(t,S[5]+2.6,S[6],378,'35 % MEHR GELD NÖTIG.',58,YEL);
+ s+=L(t,S[6],S[7],300,'BEVOR DU',96,WHITE)+L(t,S[6]+0.3,S[7],378,'DEN VERTRAG UNTERSCHREIBST:',46,YEL);
+ s+=L(t,S[7],S[8],300,'B BIETET NUR +25 %.',76,WHITE)+L(t,S[7]+0.5,S[8],378,'FÜR NOCH MEHR WEG.',58,RED);
+ s+=L(t,S[8],S[9],300,'UND JETZT:',96,WHITE)+L(t,S[8]+0.3,S[9],378,'RECHNE DIE ZEIT.',62,YEL);
+ s+=L(t,S[9],S[10],300,'JEDEN TAG 50 MIN.',80,WHITE)+L(t,S[9]+3.6,S[10],378,'183 STUNDEN IM JAHR.',58,RED);
+ s+=L(t,S[10],S[11],300,'IN 40 JAHREN:',90,WHITE)+L(t,S[10]+1.6,S[11],378,'ÜBER 7.000 STUNDEN.',60,RED);
+ s+=L(t,S[11],PAY,300,'WARUM TROTZDEM B?',80,WHITE)+L(t,S[11]+0.4,PAY,378,'',10,WHITE);
+ if(t>=PAY&&t<S[13]){const o=env(t,PAY,S[13],0.001,0.25),sc=1.5-0.5*eb((t-PAY)/0.35);s+=`<g opacity="${o}" transform="translate(540,300) scale(${sc})">${txt(0,0,'GELD SIEHT MAN.',90,GOLD,900,1,'middle',1)}</g>`+L(t,PAY+1.0,S[13],378,'ZEIT SIEHT MAN NICHT.',60,GREEN);}
+ s+=L(t,S[13],S[14],300,'MACH SIE SICHTBAR:',78,GREEN)+L(t,S[13]+0.5,S[14],378,'MINUTEN NEBEN DAS GEHALT.',52,WHITE);
+ s+=L(t,S[14],SAVE,300,'GELD SIEHST DU SOFORT.',72,GOLD)+L(t,S[14]+0.6,SAVE,378,'ZEIT ERST, WENN SIE WEG IST.',50,WHITE);
+ s+=cpill(t,20.9,25.2,'WIE LANG IST DEIN WEG ZUR ARBEIT?');
+ s+=SRC(t,S[3],SAVE,'Stutzer & Frey (2008), Scand. J. Econ. 110(2) · SOEP 1985–2003','Ø 22 Min. → +470 € (35,4 % Ø Netto) nötig · Jobs: Beispiel');
+ s+=endCard(t,SAVE,'SCHICK DAS','JEMANDEM VOR DER','NÄCHSTEN JOBZUSAGE.');
+ s+=brand();
+ document.getElementById('stage').innerHTML=s;
+ const fl=document.getElementById('flash');const g=env(t,PAY,PAY+0.7,0.001,0.6);fl.style.background=GREEN;fl.style.opacity=0.38*g;
+};
+render(0);
+</script></body></html>

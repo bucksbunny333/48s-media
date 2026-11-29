@@ -1,0 +1,115 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#000;font-family:Inter;color:#fff;overflow:hidden;position:relative}
+svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#flash{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920"></svg><div id="flash"></div>
+<script src="rig.js"></script><script src="poses.js"></script><script src="kit.js"></script><script src="h.js"></script><script src="k27.js"></script><script src="k29.js"></script><script src="timing.js"></script>
+<script>
+// „Würdest du mitlügen?“ – Asch-Konformitätsexperimente (1951, 1955, 1956)
+window.DUR=61.0; const PAY=S[12]; const SAVE=58.5; const HV=(location.hash||'#A').slice(1);
+const FX=i=>115+i*100, GY=1420, BEN=5, RS=0.55, BY=1120;
+// ---------- Linien-Tafel
+function board(t,o,mode={}){if(o<=0)return'';let s=`<g opacity="${o}">`;
+ s+=`<rect x="90" y="440" width="900" height="500" rx="26" fill="#0b0f16" stroke="#2a3444" stroke-width="6"/>`;
+ const base=850, L=[[250,290,'X',WHITE],[640,290,'A',WHITE],[820,380,'B',WHITE]];
+ const hl=mode.hl;
+ L.forEach(([x,h,lab,c],i)=>{const on=(i===1&&hl===0)||(i===2&&hl===1);const win=(i===1&&mode.win);
+  if(on||win)s+=`<rect x="${x-70}" y="${base-h-30}" width="140" height="${h+110}" rx="20" fill="none" stroke="${win?GREEN:YEL}" stroke-width="7"/>`;
+  s+=`<line x1="${x}" y1="${base}" x2="${x}" y2="${base-h}" stroke="${i===0?'#cfd6e6':(win?GREEN:c)}" stroke-width="16" stroke-linecap="round"/>`+txt(x,base+72,lab,64,i===0?'#8a93a3':(on?YEL:(win?GREEN:WHITE)),900);});
+ s+=`<line x1="445" y1="480" x2="445" y2="880" stroke="#2a3444" stroke-width="4" stroke-dasharray="10 12"/>`;
+ s+=txt(250,500,'VORLAGE',26,'#8a93a3',900);
+ return s+'</g>';}
+// ---------- Reihe (7 Eingeweihte + Ben)
+function row(t,o,f){if(o<=0)return'';let s=`<g opacity="${o}">`;
+ for(let i=0;i<8;i++){const st=f(i);if(st.hide)continue;const x=FX(i);const col=st.col||(i===BEN?YEL:'#8a93a3');
+  const pose=st.pose||P.stand;s+=`<g opacity="${st.op??1}">`+benAt(x,GY+(st.dy||0),pose,RS,col,st.rot||0,1,i<BEN)+'</g>';
+  if(st.b)s+=bubble(x,BY+(st.dy||0)+(st.by||0),st.b,st.bc||WHITE,st.bo??1,st.bs??1);
+  }
+ return s+'</g>';}
+function popB(t,i,t0,step){const a=t0+i*step;return {b:'B',bo:cl((t-a)/0.15),bs:0.7+0.3*eb(cl((t-a)/0.3))}}
+// ---------- Szenen
+function sceneRow(t){let o=env(t,-1,S[2],0.001,0.25);let s='';
+ if(o>0){s+=row(t,o,i=>{if(i===BEN){if(t<S[1])return {b:'?',bc:YEL,bo:0.6+0.4*Math.sin(t*5)};return {b:'A!',bc:YEL,bs:1+0.06*eb(cl((t-S[1])/0.3)),pose:P.cheer};}
+   const k=i<BEN?i:i-1;return popB(t,k,0.15,0.55);});}
+ // 3 von 4
+ const o2=env(t,S[2],S[3],0.25,0.25);if(o2>0){s+=`<g opacity="${o2}">`;for(let i=0;i<4;i++){const x=165+i*200;const red=i<3&&t>S[2]+0.6+i*0.35;
+   s+=benAt(x,1390,red?P.stand:P.stand,0.6,red?RED:YEL,0,1,true)+(red?bubble(x,1050,'B',RED,cl((t-S[2]-0.6-i*0.35)/0.15),1):'');}
+  s+=txt(465,1465,'MINDESTENS EINMAL MITGEGANGEN',30,'#cfd6e6',900,cl((t-S[2]-1.8)/0.3))+'</g>';}
+ // allein < 1 %
+ const o3=env(t,S[3],S[4],0.25,0.25);if(o3>0){s+=`<g opacity="${o3}">`+benAt(465,1390,P.stand,0.6,YEL,0,1,true)+bubble(465,1050,'A ✓',GREEN,cl((t-S[3]-0.4)/0.2));
+  s+=tag(465,1455,'ALLEIN: UNTER 1 % FEHLER',GREEN,'#05070c',34,cl((t-S[3]-1.2)/0.3))+'</g>';}
+ // eingeweiht
+ const o4=env(t,S[4],S[5],0.25,0.25);if(o4>0)s+=row(t,o4,i=>{if(i===BEN)return {b:'?',bc:YEL};const k=i<BEN?i:i-1;const a=S[4]+0.5+k*0.3;const r=t>a;return {col:r?RED:'#8a93a3',b:'B',bc:r?RED:WHITE};})+tag(465,1470,'7 × EINGEWEIHT',RED,'#05070c',34,o4*cl((t-S[4]-2.6)/0.3));
+ // 12 Runden
+ const o5=env(t,S[5],S[6],0.25,0.25);if(o5>0){s+=`<g opacity="${o5}">`;const ex=[2,5,8,10];for(let k=0;k<12;k++){const c=k%6,r=Math.floor(k/6);const x=150+c*125,y=1080+r*150;const a=S[5]+0.3+k*0.18;const q=cl((t-a)/0.15);const bad=ex.includes(k);
+   s+=`<g opacity="${q}"><rect x="${x-52}" y="${y-60}" width="104" height="110" rx="18" fill="${bad?'#2a0d10':'#0b0f16'}" stroke="${bad?RED:'#2a3444'}" stroke-width="5"/>`+txt(x,y+18,bad?'B':'A',56,bad?RED:'#cfd6e6',900)+txt(x,y-30,'R'+(k+1),20,'#8a93a3',800)+'</g>';}
+  s+=txt(465,1345,'schematisch: Ø rund 1 von 3 Antworten',24,'#8a93a3',700,cl((t-S[5]-2.4)/0.3))+'</g>';}
+ return s;}
+function sceneShare(t){let s='';
+ s+=shareTag(t,S[6]+0.1,S[7],'SCHICK DAS JEMANDEM,','DER SAGT: „MIR IST EGAL.“',1150);
+ // allein dastehen
+ const o7=env(t,S[7],S[8],0.25,0.25);if(o7>0){const k=cl((t-S[7])/1.5);s+=row(t,o7,i=>{if(i===BEN)return {pose:Object.assign({},P.stand,{headTilt:-35,lua:-4,rua:4}),b:'…',bc:YEL,rot:0};return {col:RED,rot:(i<BEN?8:-8)*k};});
+  s+=txt(465,1465,'7 GEGEN 1',40,RED,900,cl((t-S[7]-0.6)/0.3));}
+ return s;}
+function sceneTwist(t){let s='';
+ const o8=env(t,S[8],S[9],0.25,0.2);if(o8>0){const p=1+0.12*Math.sin(t*6);s+=`<g opacity="${o8}"><circle cx="465" cy="1220" r="${190*p}" fill="${YEL}" opacity=".08"/>`+txt(465,1290,'?',260,YEL,900)+'</g>';}
+ // Verbündeter kommt
+ const o9=env(t,S[9],S[13],0.25,0.25);if(o9>0){const w=eio(cl((t-S[9]-0.2)/1.6));
+  s+=row(t,o9,i=>{if(i===BEN)return t>=PAY?{b:'A!',bc:GREEN,pose:P.cheer,bs:1.1}:{b:t>=S[11]?'?':'A',bc:YEL,bo:t>=S[9]+2?1:0.5};if(i===BEN-1)return {hide:true};return {col:RED,b:'B',bc:RED};});
+  const gx=-80+(FX(BEN-1)+80)*w;s+=benAt(gx,GY,w<1?(Math.floor(t*4)%2?P.walkA:P.walkB):P.stand,RS,GREEN,0,1,true)+(w>=1?bubble(FX(BEN-1),BY,'A',GREEN,1,1+0.05*Math.sin(t*6)):'');
+  if(t>=S[10]&&t<PAY)s+=tag(FX(BEN-1),1470,'VERBÜNDETER',GREEN,'#05070c',26,cl((t-S[10])/0.2));}
+ return s;}
+function meter(t,o,v,col){if(o<=0)return'';const x0=115,x1=815,y=1530-70;let s=`<g opacity="${o}">`;}
+function payoff(t){let s='';
+ // Messbalken 32 % → 5 %
+ const om=env(t,S[11],S[13],0.25,0.3);if(om>0){const k=eio(cl((t-PAY)/0.8));const v=32-27*k;const y=1010,x0=115,x1=815,W=x1-x0;
+  s+=`<g opacity="${om}"><rect x="${x0}" y="${y-22}" width="${W}" height="44" rx="22" fill="#0b0f16" stroke="#2a3444" stroke-width="4"/><rect x="${x0}" y="${y-22}" width="${W*v/40}" height="44" rx="22" fill="${t>=PAY?GREEN:RED}"/>`+
+   `<line x1="${x0+W*32/40}" y1="${y-40}" x2="${x0+W*32/40}" y2="${y+40}" stroke="#8a93a3" stroke-width="4" stroke-dasharray="6 6"/>`+txt(x0+W*32/40,y+52,'VORHER 32 %',20,'#8a93a3',800)+
+   txt(x0+W*v/40+10,y-36,t>=PAY?'≈ 5 %':'? %',40,t>=PAY?GREEN:WHITE,900,1,'start')+'</g>';}
+ // Hoffnung: Ben steht als Erster auf
+ const o13=env(t,S[13],SAVE,0.25,0.25);if(o13>0){s+=row(t,o13,i=>{if(i===BEN)return {pose:P.cheer,b:'ICH SEHE A.',bc:YEL,by:-80};const d=Math.abs(i-BEN);const a=S[13]+0.6+d*0.45;const g=t>a;return {col:g?GREEN:RED,b:g?'A':'B',bc:g?GREEN:RED};});
+  s+=txt(465,1468,'Symbolbild',22,'#8a93a3',700);}
+ return s;}
+window.SFXC=()=>{const c=[[0,'whoosh'],[0.05,'boom']];for(let k=0;k<7;k++)c.push([0.15+k*0.55,'pop']);
+ c.push([S[1],'whoosh'],[S[1]+0.1,'ding'],[S[2],'whoosh']);for(let i=0;i<3;i++)c.push([S[2]+0.6+i*0.35,'buzz']);
+ c.push([S[3],'whoosh'],[S[3]+0.4,'ding'],[S[3]+1.2,'pop'],[S[4],'whoosh']);for(let k=0;k<7;k++)c.push([S[4]+0.5+k*0.3,'tick']);
+ c.push([S[5],'whoosh']);for(let k=0;k<12;k++)c.push([S[5]+0.3+k*0.18,[2,5,8,10].includes(k)?'buzz':'tick']);
+ c.push([S[6],'whoosh'],[S[6]+0.3,'pop'],[S[7],'boom'],[S[8],'whoosh'],[S[8]+0.2,'buzz'],[S[9],'whoosh']);for(let k=0;k<6;k++)c.push([S[9]+0.2+k*0.27,'tick']);
+ c.push([S[9]+1.8,'ding'],[S[10],'pop'],[S[11],'whoosh']);
+ for(let k=0;k<14;k++)c.push([E[11]+0.05+k*((PAY-E[11]-0.1)/14),'tick']);
+ c.push([PAY,'boom'],[PAY+0.05,'ding'],[PAY+0.8,'pop'],[S[13],'whoosh']);for(let d=1;d<6;d++)c.push([S[13]+0.6+d*0.45,'pop']);
+ c.push([S[14],'whoosh'],[S[14]+0.3,'ding'],[SAVE,'whoosh'],[SAVE+0.2,'pop'],[SAVE+0.8,'ding']);
+ return c;};
+window.render=function(t){let s=bg(t<0.6?0.5*(1-t/0.6)+0.15:(t>S[7]&&t<S[8]?0.35:0),t>=PAY&&t<SAVE?0.55:0);
+ s+=head();
+ const bo=env(t,-1,S[2],0.001,0.25)+env(t,S[9],SAVE,0.3,0.25);
+ const bm=t<S[1]?{hl:Math.floor(t/1.0)%2}:(t<S[2]?{hl:0}:(t>=PAY?{win:true}:{}));
+ if(HV==='B'&&t<S[2])s+=`<g transform="translate(540,680) scale(1.25) translate(-540,-680)">${board(t,1,bm)}</g>`;
+ else if(HV!=='C'||t>=S[2])s+=board(t,Math.min(1,bo),bm);
+ s+=sceneRow(t)+sceneShare(t)+sceneTwist(t)+payoff(t);
+ s+=LH(t,-1,S[1],300,'7 SAGEN B. DU SIEHST A.',70,WHITE)+LH(t,-1,S[1],378,'WAS SAGST DU?',62,YEL);
+ s+=L(t,S[1],S[2],300,'„NATÜRLICH A.“',86,WHITE)+L(t,S[1]+0.8,S[2],378,'ICH BIN DOCH NICHT BLÖD.',52,YEL);
+ s+=L(t,S[2],S[3],300,'3 VON 4',110,RED)+L(t,S[2]+0.5,S[3],378,'SAGTEN MINDESTENS 1× B.',56,WHITE);
+ s+=L(t,S[3],S[4],300,'ALLEIN: FAST NIE FALSCH.',70,WHITE)+L(t,S[3]+0.6,S[4],378,'WENIGER ALS 1 % FEHLER.',56,GREEN);
+ s+=L(t,S[4],S[5],300,'DIE ANDEREN 7:',84,RED)+L(t,S[4]+0.5,S[5],378,'EINGEWEIHT. ABSICHTLICH FALSCH.',46,WHITE);
+ s+=L(t,S[5],S[6],300,'JEDE 3. ANTWORT:',84,WHITE)+L(t,S[5]+0.5,S[6],378,'MITGEGANGEN.',62,RED);
+ s+=L(t,S[6],S[7],300,'„MIR IST EGAL,',84,WHITE)+L(t,S[6]+0.3,S[7],378,'WAS ANDERE DENKEN.“',58,YEL);
+ s+=L(t,S[7],S[8],300,'NIEMAND HAT GEDROHT.',72,WHITE)+L(t,S[7]+0.6,S[8],378,'ALLEIN DASTEHEN REICHTE.',54,RED);
+ s+=L(t,S[8],S[9],300,'DER TEIL,',96,WHITE)+L(t,S[8]+0.4,S[9],378,'DEN FAST KEINER KENNT.',56,YEL);
+ s+=L(t,S[9],S[10],300,'EIN EINZIGER',90,GREEN)+L(t,S[9]+0.5,S[10],378,'SAGT DIE WAHRHEIT.',58,WHITE);
+ s+=L(t,S[10],S[11],300,'NUR EINER.',100,GREEN)+L(t,S[10]+0.4,S[11],378,'GEGEN ALLE ANDEREN.',58,WHITE);
+ s+=L(t,S[11],PAY,300,'WIE OFT GEHT BEN',80,WHITE)+L(t,S[11]+0.3,PAY,378,'JETZT NOCH MIT?',62,YEL);
+ if(t>=PAY&&t<S[13]){const o=env(t,PAY,S[13],0.001,0.25),sc=1.5-0.5*eb((t-PAY)/0.35);s+=`<g opacity="${o}" transform="translate(540,300) scale(${sc})">${txt(0,0,'NUR NOCH ~5 %',96,GREEN,900,1,'middle',1)}</g>`+L(t,PAY+0.6,S[13],378,'STATT 32 %.',62,WHITE);}
+ s+=L(t,S[13],S[14],300,'DU MUSST NUR',92,WHITE)+L(t,S[13]+0.5,S[14],378,'DER ERSTE SEIN.',64,GREEN);
+ s+=L(t,S[14],SAVE,300,'MORGEN 1× LAUT SAGEN,',70,WHITE)+L(t,S[14]+0.5,SAVE,378,'WAS DU WIRKLICH DENKST.',54,YEL);
+ s+=cpill(t,20.9,24.4,'HÄTTEST DU B GESAGT?');
+ s+=SRC(t,S[2],SAVE,'Asch (1951, 1955, 1956) · Linien-Test, 12 kritische Runden','~32 % mitgegangen · 75 % mind. 1× · mit Verbündetem ~5 %');
+ s+=endCard(t,SAVE,'SCHICK DAS','DEINEM VERBÜNDETEN.','Der eine, der zu dir hält.');
+ s+=brand();
+ document.getElementById('stage').innerHTML=s;
+ const fl=document.getElementById('flash');const g=env(t,PAY,PAY+0.7,0.001,0.6);fl.style.background=GREEN;fl.style.opacity=0.38*g;
+};
+render(0);
+</script></body></html>
