@@ -1,0 +1,126 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#000;font-family:Inter;color:#fff;overflow:hidden;position:relative}
+svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#flash{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920"></svg><div id="flash"></div>
+<script src="rig.js"></script><script src="poses.js"></script><script src="kit.js"></script><script src="h.js"></script><script src="k27.js"></script><script src="k29.js"></script><script src="timing.js"></script>
+<script>
+// „Wie viele würden mit dir reden?“ – Epley & Schroeder (2014), J. Exp. Psychol.: General 143(5)
+window.DUR=61.0; const PAY=S[13], SAVE=57.95; const HV=(location.hash||'#A').slice(1);
+function cards(t,y,items,o,m={}){if(o<=0)return'';const w=385,g=30,x0=465-(2*w+g)/2;let s=`<g opacity="${o}">`;
+ items.forEach((v,i)=>{const x=x0+i*(w+g);const hl=m.hl===i,win=m.win===i,dim=m.win!=null&&!win;const col=win?GREEN:(hl?YEL:'#2a3444');
+  s+=`<g transform="translate(${x+w/2},${y}) scale(${hl?1.04:1})" opacity="${dim?0.35:1}"><rect x="${-w/2}" y="-95" width="${w}" height="190" rx="26" fill="${win?'#0f2a17':'#0b0f16'}" stroke="${col}" stroke-width="${hl||win?9:5}"/><circle cx="${-w/2+46}" cy="-50" r="28" fill="${col}"/>`+txt(-w/2+46,-39,'AB'[i],32,(hl||win)?'#05070c':WHITE,900)+txt(20,18,v[0],52,WHITE,900)+txt(0,70,v[1],26,'#cfd6e6',900)+(win?txt(w/2-34,-50,'✓',50,GREEN,900):'')+'</g>';});
+ return s+'</g>';}
+function bub(x,y,s,col,o=1,sc=1,size=30,fg='#05070c'){if(o<=0)return'';const w=Math.max(60,s.length*size*0.62+34);x=Math.min(Math.max(x,50+w/2*sc),1026-w/2*sc);return `<g opacity="${o}" transform="translate(${x},${y}) scale(${sc})"><rect x="${-w/2}" y="${-size*0.95}" width="${w}" height="${size*1.6}" rx="${size*0.55}" fill="${col}"/><path d="M-9,${size*0.62} L0,${size*0.62+16} L9,${size*0.62} Z" fill="${col}"/>${txt(0,size*0.24,s,size,fg,900)}</g>`}
+// ---------- Waggon
+const SEATS=[120,270,420,570,720,870], BEN=2, NB=3, H=830, SC=0.62;
+function car(t){const bus=t>=S[11]&&t<S[12];let s='';const sway=Math.sin(t*1.7)*3;
+ s+=`<g transform="translate(0,${sway})"><rect x="30" y="440" width="1020" height="500" rx="40" fill="#0d121b" stroke="#2a3444" stroke-width="6"/>`;
+ // Fenster mit vorbeiziehender Landschaft
+ for(let w=0;w<4;w++){const x=70+w*245,y=470,ww=210,hh=130;s+=`<clipPath id="cw${w}"><rect x="${x}" y="${y}" width="${ww}" height="${hh}" rx="${bus?10:22}"/></clipPath><rect x="${x}" y="${y}" width="${ww}" height="${hh}" rx="${bus?10:22}" fill="#1a2436"/>`;
+  s+=`<g clip-path="url(#cw${w})">`;const off=(t*520)%300;for(let k=-1;k<4;k++){const px=x+k*300-off+150;s+=`<rect x="${px}" y="${y+20}" width="10" height="${hh}" fill="#3a4a63"/>`;}
+  const off2=(t*160)%180;for(let k=-1;k<3;k++){const px=x+k*180-off2+60;s+=`<path d="M${px},${y+hh} Q${px+45},${y+hh-50} ${px+90},${y+hh}" fill="#22304a"/>`;}
+  s+='</g>';}
+ s+=`<rect x="30" y="${H+8}" width="1020" height="10" fill="#2a3444"/>`;
+ s+=tag(540,456,bus?'BUS':'ZUG · 08:12',bus?ORANGE:'#cfd6e6','#05070c',22);
+ s+='</g>';return s;}
+function seat(x){return `<rect x="${x-55}" y="${H}" width="110" height="18" rx="6" fill="#2a3444"/><rect x="${x-62}" y="${H-120}" width="14" height="138" rx="6" fill="#2a3444"/>`}
+function people(t){let s='';const green=t>=PAY;
+ SEATS.forEach((x,i)=>{s+=seat(x);let col=i===BEN?YEL:(i===NB?WHITE:'#8a93a3');let pose=Object.assign({},P.sit);let flip=true;
+  if(i===NB){flip=t>=S[2]+0.6&&!(t>=S[10]&&t<PAY)?false:true;}
+  if(i!==BEN&&i!==NB&&t>=S[10]&&t<PAY)pose=Object.assign({},P.sit,{headTilt:-30,torso:-8});
+  if(i===BEN&&t>=S[12]&&t<PAY)pose=blend(P.sit,Object.assign({},P.sit,{rua:-120,rla:-30}),cl((t-S[12])/1.5));
+  if(green){const k=cl((t-PAY-0.3-Math.abs(i-2.5)*0.25)/0.3);if(i!==BEN&&k>0)col=k>0.5?GREEN:col;if(i!==BEN&&i!==NB)flip=i<BEN?true:false;if(i===NB)flip=false;}
+  if(i===BEN&&green)pose=blend(P.sit,Object.assign({},P.sit,{rua:-150,rla:-10,lua:-30}),cl((t-PAY)/0.4));
+  s+=benAt(x,H+174*SC,pose,SC,col,0,1,flip);});
+ return s;}
+const HEADY=H-93-11-27-60;
+function bubbles(t){let s='';
+ // Frame 0: Fragezeichen über dem Nachbarn
+ if(t<S[2])s+=bub(SEATS[NB],HEADY+Math.sin(t*3)*6,'?',YEL,1,1+0.06*Math.sin(t*4),40);
+ // getippt: rote X über 3 von 6
+ if(t>=S[1]+0.4&&t<S[3]+1.8){[0,3,5].forEach((i,j)=>{if(i===BEN)return;const q=eb(cl((t-S[1]-0.4-j*0.3)/0.3));const flipK=cl((t-S[3]-0.3-j*0.4)/0.25);
+  s+=bub(SEATS[i],HEADY,flipK>0.5?'✓':'✗',flipK>0.5?GREEN:RED,cl(q),q,36);});
+  [1,4].forEach((i,j)=>{const q=eb(cl((t-S[3]-1.2-j*0.3)/0.3));if(q>0)s+=bub(SEATS[i],HEADY,'✓',GREEN,cl(q),q,36);});}
+ // Ben spricht an
+ if(t>=S[2]+0.6&&t<S[3]+1.8)s+=bub(SEATS[BEN]-10,HEADY,'HI!',YEL,env(t,S[2]+0.6,S[3]+1.8,0.15,0.3),eb(cl((t-S[2]-0.6)/0.3)),34);
+ if(t>=S[3]+0.3&&t<S[4])s+=bub(SEATS[NB]+20,HEADY-70,'HEY!',GREEN,env(t,S[3]+0.3,S[4],0.15,0.3),eb(cl((t-S[3]-0.3)/0.3)),34);
+ // Gedanken: ich ja, die anderen nicht
+ if(t>=S[8]&&t<S[10]){const o=env(t,S[8],S[10],0.2,0.3);s+=bub(SEATS[BEN]-60,HEADY-10,'ICH WÜRD JA…',YEL,o,eb(cl((t-S[8])/0.3)),26);
+  if(t>=S[9])s+=bub(SEATS[NB]+70,HEADY-80,'ICH WÜRD JA…',WHITE,env(t,S[9],S[10],0.2,0.3),eb(cl((t-S[9])/0.3)),26);
+  if(t>=S[8]+1.6)s+=bub(SEATS[BEN]-60,HEADY-80,'…ER WILL NICHT.',RED,env(t,S[8]+1.6,S[10],0.2,0.3),1,24,WHITE);
+  if(t>=S[9]+1.8)s+=bub(SEATS[NB]+70,HEADY-150,'…ER WILL NICHT.',RED,env(t,S[9]+1.8,S[10],0.2,0.3),1,24,WHITE);}
+ // alle warten
+ if(t>=S[10]&&t<PAY){SEATS.forEach((x,i)=>{const q=cl((t-S[10]-0.2-i*0.15)/0.3);s+=bub(x,HEADY,'…','#5c6b85',q*env(t,S[10],PAY,0.2,0.15),1,30,WHITE);});}
+ // Kipppunkt
+ if(t>=PAY&&t<S[14]){s+=bub(SEATS[BEN]-20,HEADY-20,'HI!',GREEN,1,eb(cl((t-PAY)/0.3)),40);s+=bub(SEATS[NB]+30,HEADY-90,'HEY!',GREEN,cl((t-PAY-0.4)/0.2),eb(cl((t-PAY-0.4)/0.3)),40);
+  [0,1,4,5].forEach((i,j)=>{const q=cl((t-PAY-0.9-j*0.25)/0.25);s+=bub(SEATS[i],HEADY+(j%2)*-40,['WOHER?','HA!','JA!','COOL'][j],GREEN,q,eb(q),24);});}
+ if(t>=S[14]&&t<SAVE){s+=bub(SEATS[BEN]+40,HEADY-40,'WO FÄHRST DU HIN?',YEL,env(t,S[14],SAVE,0.15,0.3),eb(cl((t-S[14])/0.35)),34);
+  if(t>=S[15])s+=bub(SEATS[NB]+60,HEADY-120,'ENDLICH FRAGT WER!',GREEN,cl((t-S[15]-0.3)/0.2),eb(cl((t-S[15]-0.3)/0.3)),28);}
+ return s;}
+// ---------- Panels
+function panel(t,a,b){const o=env(t,a,b,0.25,0.25);return o>0?`<rect x="55" y="975" width="820" height="440" rx="30" fill="#05070c" opacity="${0.94*o}" stroke="#2a3444" stroke-width="${4*o}"/>`:''}
+function flipPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ const col=(cx,title,rows,t0,c0)=>{let r=txt(cx,1050,title,32,c0,900);rows.forEach(([lab,v,c],i)=>{const q=eo(cl((t-t0-i*0.25)/0.7));const y=1100+i*100;r+=`<g opacity="${cl(q*2)}">`+txt(cx-180,y+22,lab,24,'#cfd6e6',900,1,'start')+`<rect x="${cx-180}" y="${y+34}" width="360" height="40" rx="10" fill="#1a2030"/><rect x="${cx-180}" y="${y+34}" width="${360*v*q}" height="40" rx="10" fill="${c}"/></g>`;});return r;};
+ s+=col(670,'ERLEBT',[['MIT GESPRÄCH',0.9,GREEN],['FÜR SICH',0.45,'#8a93a3']],a+0.3,GREEN);
+ if(t>=S[5])s+=col(260,'GETIPPT',[['MIT GESPRÄCH',0.35,RED],['FÜR SICH',0.75,'#8a93a3']],S[5]+0.3,RED);
+ s+=`<line x1="465" y1="1020" x2="465" y2="1320" stroke="#2a3444" stroke-width="4" opacity="${cl((t-S[5])/0.3)}"/>`;
+ s+=txt(465,1385,'Angenehme Fahrt · Balken schematisch',22,'#8a93a3',700);
+ if(t>=S[5]+1.2)s+=stampT(t,S[5]+1.2,b,'GENAU VERKEHRT',RED,465,1335,38,-4,1.2);
+ return s+'</g>';}
+function interest(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1050,'LUST ZU REDEN? (0–6)',36,WHITE,900);
+ [['ICH SELBST',3.11,YEL,0.3],['DIE ANDEREN (GESCHÄTZT)',2.44,RED,1.6]].forEach(([lab,v,c,d],i)=>{const q=eo(cl((t-a-d)/0.9));const y=1095+i*125;
+  s+=`<g opacity="${cl(q*2)}">`+txt(95,y+26,lab,30,'#cfd6e6',900,1,'start')+`<rect x="95" y="${y+40}" width="740" height="52" rx="12" fill="#1a2030"/><rect x="95" y="${y+40}" width="${740*v/6*q}" height="52" rx="12" fill="${c}"/>`+txt(95+740*v/6*q+14,y+78,fmt(v*q,2),32,WHITE,900,1,'start')+'</g>';});
+ s+=txt(465,1380,'Pendler in Chicago, Studie 3a',22,'#8a93a3',700);
+ return s+'</g>';}
+function busPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1060,'IM BUS:',44,ORANGE,900);
+ s+=tag(465,1180,'MIT GESPRÄCH = ANGENEHMSTE FAHRT ✓',GREEN,'#05070c',32,cl((t-a-0.4)/0.25),eb(cl((t-a-0.4)/0.3)));
+ s+=txt(465,1290,'gleiches Ergebnis wie im Zug',30,'#cfd6e6',800,cl((t-a-0.8)/0.3));return s+'</g>';}
+// ---------- SFX
+window.SFXC=()=>{const c=[[0,'whoosh'],[0.05,'boom']];for(let k=1;k<5;k++)c.push([k*1.0,'tick']);
+ c.push([S[1],'whoosh']);for(let j=0;j<3;j++)c.push([S[1]+0.4+j*0.3,'buzz']);c.push([S[2],'whoosh'],[S[2]+0.6,'pop'],[S[3],'whoosh']);
+ for(let j=0;j<3;j++)c.push([S[3]+0.3+j*0.4,'ding']);c.push([S[3]+0.3,'pop'],[S[3]+1.5,'pop'],[S[3]+1.8,'pop']);
+ c.push([S[4],'whoosh'],[S[4]+0.3,'pop'],[S[5],'whoosh'],[S[5]+0.3,'pop'],[S[5]+1.2,'boom'],[S[6],'whoosh'],[S[6]+0.3,'pop'],[S[7],'whoosh'],[S[7]+0.2,'buzz']);
+ c.push([S[8],'whoosh'],[S[8]+0.3,'pop'],[S[8]+1.6,'buzz'],[S[9],'whoosh'],[S[9]+0.3,'pop'],[S[9]+1.8,'buzz'],[S[10],'whoosh']);for(let i=0;i<6;i++)c.push([S[10]+0.2+i*0.15,'tick']);
+ c.push([S[11],'whoosh'],[S[11]+0.4,'ding'],[S[12],'whoosh']);for(let k=0;k<10;k++)c.push([S[12]+0.2+k*((PAY-S[12]-0.3)/10),'tick']);
+ c.push([PAY,'boom'],[PAY+0.05,'ding'],[PAY+0.4,'pop']);for(let j=0;j<4;j++)c.push([PAY+0.9+j*0.25,'pop']);
+ c.push([S[14],'whoosh'],[S[14]+0.2,'pop'],[S[15],'whoosh'],[S[15]+0.3,'ding'],[SAVE,'whoosh'],[SAVE+0.2,'pop'],[SAVE+0.8,'ding']);return c;};
+// ---------- Render
+window.render=function(t){let s=bg(t<0.6?0.45*(1-t/0.6)+0.12:(t>=S[10]&&t<PAY?0.3:0),t>=PAY&&t<SAVE?0.55:0);
+ s+=head();
+ const so=env(t,-1,SAVE,0.001,0.3);if(so>0){const z=(HV==='B'&&t<S[1])?'translate(540,690) scale(1.12) translate(-540,-690)':'';s+=`<g opacity="${so}" transform="${z}">`+car(t)+people(t)+bubbles(t)+'</g>';}
+ const co=env(t,-1,S[4],0.001,0.3);let cm={};if(t<S[1])cm={hl:Math.floor(t/1.2)%2};else if(t<S[3])cm={hl:0};else cm={win:1};
+ if(HV!=='C'||t>S[1])s+=cards(t,1150,[['HÄLFTE','JEDER 2. REDET'],['FAST ALLE','KAUM EINER SAGT NEIN']],co,cm);
+ if(t>=S[1]+0.2&&t<S[3])s+=tag(275,1030,'GETIPPT: 46 % REDEN',RED,'#05070c',26,cl((t-S[1]-0.2)/0.2),eb(cl((t-S[1]-0.2)/0.3)));
+ if(t>=S[3]+0.2&&t<S[4])s+=stampT(t,S[3]+0.2,S[4],'ABGEWIESEN: 0',GREEN,465,1360,54,-5,1.2);
+ s+=panel(t,S[4],S[6])+flipPanel(t,S[4],S[6]);
+ s+=panel(t,S[8],S[10])+interest(t,S[8],S[10]);
+ s+=panel(t,S[11],S[12])+busPanel(t,S[11],S[12]);
+ s+=shareTag(t,S[6]+0.05,S[7],'SCHICK DAS JEMANDEM,','DER SICH NIE TRAUT, ALS ERSTER ZU REDEN.',1190);
+ s+=LH(t,-1,S[1],300,'WIE VIELE FREMDE',78,WHITE)+LH(t,-1,S[1],378,'WÜRDEN MIT DIR REDEN?',62,YEL);
+ s+=L(t,S[1],S[2],300,'PENDLER TIPPEN:',84,WHITE)+L(t,S[1]+0.6,S[2],378,'WENIGER ALS DIE HÄLFTE.',56,RED);
+ s+=L(t,S[2],S[3],300,'DER TEST:',100,WHITE)+L(t,S[2]+0.5,S[3],378,'ECHTER ZUG, ECHTE PENDLER.',52,YEL);
+ s+=L(t,S[3],S[4],300,'ABGEWIESEN:',96,WHITE)+L(t,S[3]+0.4,S[4],378,'NIEMAND.',72,GREEN);
+ s+=L(t,S[4],S[5],300,'BESTE FAHRT:',96,WHITE)+L(t,S[4]+0.4,S[5],378,'DIE MIT GESPRÄCH.',62,GREEN);
+ s+=L(t,S[5],S[6],300,'GETIPPT HATTEN SIE:',74,WHITE)+L(t,S[5]+0.4,S[6],378,'DIE SCHLIMMSTE.',64,RED);
+ s+=L(t,S[6],S[7],300,'KENNST DU WEN,',84,WHITE)+L(t,S[6]+0.3,S[7],378,'DER NIE ZUERST REDET?',56,YEL);
+ s+=L(t,S[7],S[8],300,'WARUM LIEGEN',92,WHITE)+L(t,S[7]+0.3,S[8],378,'WIR SO DANEBEN?',64,YEL);
+ s+=L(t,S[8],S[9],300,'ICH WÜRDE JA.',96,YEL)+L(t,S[8]+1.6,S[9],378,'NUR DIE ANDEREN NICHT.',58,RED);
+ s+=L(t,S[9],S[10],300,'DEIN NACHBAR',96,WHITE)+L(t,S[9]+0.6,S[10],378,'DENKT DASSELBE. ÜBER DICH.',52,RED);
+ s+=L(t,S[10],S[11],300,'ALSO: ALLE STUMM.',80,WHITE)+L(t,S[10]+1.6,S[11],378,'UND JEDER WARTET.',62,YEL);
+ s+=L(t,S[11],S[12],300,'IM BUS:',100,ORANGE)+L(t,S[11]+0.3,S[12],378,'GENAU DASSELBE.',64,WHITE);
+ s+=L(t,S[12],PAY,300,'UND WENN EINER',88,WHITE)+L(t,S[12]+0.3,PAY,378,'ANFÄNGT?',72,YEL);
+ if(t>=PAY&&t<S[14]){const o=env(t,PAY,S[14],0.001,0.25),z=1.5-0.5*eb((t-PAY)/0.35);s+=`<g opacity="${o}" transform="translate(540,300) scale(${z})">${txt(0,0,'DANN REDEN BEIDE.',86,GREEN,900,1,'middle',1)}</g>`+L(t,PAY+1.2,S[14],378,'UND BEIDE FAHREN BESSER.',54,WHITE);}
+ s+=L(t,S[14],S[15],300,'EIN SATZ REICHT.',86,GREEN)+L(t,S[14]+0.6,S[15],378,'„WO FÄHRST DU HIN?“',60,YEL);
+ s+=L(t,S[15],SAVE,300,'VIELLEICHT WARTET',80,WHITE)+L(t,S[15]+0.5,SAVE,378,'ER NUR AUF DICH.',66,GREEN);
+ s+=cpill(t,S[7]+0.1,S[8]+2.8,'WANN HAST DU ZULETZT EINEN FREMDEN ANGESPROCHEN?');
+ s+=SRC(t,S[2],SAVE,'Epley & Schroeder (2014), J. Exp. Psychol.: General 143(5)','Tipp ~46 % · 0 Abweisungen gemeldet · Balken schematisch');
+ s+=endCard(t,SAVE,'SCHICK DAS','JEMANDEM, DER SICH','NIE ZUERST TRAUT.');
+ s+=brand();
+ document.getElementById('stage').innerHTML=s;
+ const fl=document.getElementById('flash');const g=env(t,PAY,PAY+0.7,0.001,0.6);fl.style.background=GREEN;fl.style.opacity=0.38*g;
+};
+render(0);
+</script></body></html>
