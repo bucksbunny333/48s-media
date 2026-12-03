@@ -351,3 +351,5 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 - Safe Zone: je 16–18 Standbilder mit roten Sperrzonen geprüft; korrigiert: Teil-Kasten-Text lief in den Papierflieger (V3, neu gerendert), Quellenzeilen zu breit (V1/V2 ragten in Rand/Button-Ecke → gekürzt, neu gerendert), Zug-Etikett kollidierte mit Sprechblasen (V2), Tipp-Tags kollidierten mit Karten (V3) → ok.
 - Ton: Tom Magic, eleven_v3, 1 Take/Satz (48 Takes, ~6.400 Credits), Starts aus gemessenen Dauern (fit.py), atempo 1,04 / 1,00 / 1,05; V1: Methodensatz („gemessen bei über 2.000 …“) gestrichen (M13) und Teil-Satz vorgezogen; Musik Sidechain; SFX auf jedem Wechsel; −13,9 / −14,1 / −13,8 LUFS.
 - Mechaniken neu (Gedanken-Ballon/Standort-Pin, Zugwaggon/Sprechblasen, Berge/Liftkarten) → bis 10.12. gesperrt.
+
+> 03.12. 12:32: „Wo ist dein Kopf?“ live – YouTube bwsuhmYLfV8 · TikTok vidIQ 0a7a7e58 zugestellt (completed, kein Link geliefert) · Instagram DgfBx6cRtlP (KI-Label). vidIQ-YouTube: 2 Uploads heute übrig (18:30, 21:00). Kommentare an Lukas geschickt (kein Chrome).
