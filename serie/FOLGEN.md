@@ -353,3 +353,5 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 - Mechaniken neu (Gedanken-Ballon/Standort-Pin, Zugwaggon/Sprechblasen, Berge/Liftkarten) → bis 10.12. gesperrt.
 
 > 03.12. 12:32: „Wo ist dein Kopf?“ live – YouTube bwsuhmYLfV8 · TikTok vidIQ 0a7a7e58 zugestellt (completed, kein Link geliefert) · Instagram DgfBx6cRtlP (KI-Label). vidIQ-YouTube: 2 Uploads heute übrig (18:30, 21:00). Kommentare an Lukas geschickt (kein Chrome).
+
+> 03.12. 18:32: „Wie viele Fremde würden mit dir reden?“ live – YouTube QaHVao-3wPk · TikTok 7715131590271323431 (vidIQ 97f906ea) · Instagram Dgfq_a8ie2B (KI-Label). (12:30-TikTok nachträglich: 7715038841907760423.) vidIQ-YouTube: 1 Upload heute übrig (21:00). Kommentare an Lukas geschickt.
