@@ -1,0 +1,116 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#000;font-family:Inter;color:#fff;overflow:hidden;position:relative}
+svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#flash{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920"></svg><div id="flash"></div>
+<script src="rig.js"></script><script src="poses.js"></script><script src="kit.js"></script><script src="h.js"></script><script src="k27.js"></script><script src="k29.js"></script><script src="timing.js"></script>
+<script>
+// „Welche Skireise?“ – Arkes & Blumer (1985), OBHDP 35(1):124–140 (Sunk Cost)
+window.DUR=61.0; const PAY=S[13], SAVE=58.2; const HV=(location.hash||'#A').slice(1);
+function cards(t,y,items,o,m={}){if(o<=0)return'';const w=385,g=30,x0=465-(2*w+g)/2;let s=`<g opacity="${o}">`;
+ items.forEach((v,i)=>{const x=x0+i*(w+g);const hl=m.hl===i,win=m.win===i,bad=m.bad===i,dim=m.win!=null&&!win;const col=bad?RED:(win?GREEN:(hl?YEL:'#2a3444'));
+  s+=`<g transform="translate(${x+w/2},${y}) scale(${hl||bad?1.04:1})" opacity="${dim?0.35:1}"><rect x="${-w/2}" y="-95" width="${w}" height="190" rx="26" fill="${bad?'#2a0d10':(win?'#0f2a17':'#0b0f16')}" stroke="${col}" stroke-width="${hl||win||bad?9:5}"/><circle cx="${-w/2+46}" cy="-50" r="28" fill="${col}"/>`+txt(-w/2+46,-39,'AB'[i],32,(hl||win||bad)?'#05070c':WHITE,900)+txt(20,18,v[0],56,WHITE,900)+txt(0,70,v[1],26,'#cfd6e6',900)+'</g>';});
+ return s+'</g>';}
+// ---------- Berge
+const MA={x:250,top:540,w:420}, MB={x:700,top:500,w:500}, FY=950;
+function mountain(m,col,snow,o,glow){const l=m.x-m.w/2,r=m.x+m.w/2;let s=`<g opacity="${o}">`;
+ if(glow)s+=`<path d="M${l},${FY} L${m.x},${m.top} L${r},${FY}Z" fill="${GREEN}" opacity="${0.25*glow}" transform="translate(0,-8)"/>`;
+ s+=`<path d="M${l},${FY} L${m.x},${m.top} L${r},${FY}Z" fill="${col}"/>`;
+ const sl=(FY-m.top)*0.28;s+=`<path d="M${m.x-sl*m.w/2/(FY-m.top)},${m.top+sl} L${m.x},${m.top} L${m.x+sl*m.w/2/(FY-m.top)},${m.top+sl} L${m.x+20},${m.top+sl-18} L${m.x},${m.top+sl+8} L${m.x-24},${m.top+sl-14}Z" fill="${snow}"/>`;
+ return s+'</g>';}
+function snowfall(t){let s='';for(let i=0;i<40;i++){const x=(i*97+Math.sin(i*3.1+t)*30+t*20*(i%3))%1080;const y=430+((i*53+t*(60+i%5*25))%540);s+=`<circle cx="${x}" cy="${y}" r="${2+i%3}" fill="#e8eef8" opacity=".55"/>`;}return s;}
+function ticket(x,y,price,sub,col,o,sc=1,stamp=null){if(o<=0)return'';let s=`<g opacity="${o}" transform="translate(${x},${y}) scale(${sc}) rotate(-4)"><rect x="-95" y="-48" width="190" height="96" rx="14" fill="#f2f2f2" stroke="${col}" stroke-width="6"/><circle cx="-95" cy="0" r="12" fill="#0d121b"/><circle cx="95" cy="0" r="12" fill="#0d121b"/>`+txt(0,6,price,46,'#05070c',900)+(sub?txt(0,36,sub,18,'#5c6b85',900):'');
+ if(stamp)s+=`<g transform="rotate(-14)"><rect x="-90" y="-20" width="180" height="40" rx="8" fill="none" stroke="${RED}" stroke-width="5"/>${txt(0,10,stamp,22,RED,900)}</g>`;return s+'</g>';}
+function ben(t){let x=465,y=FY,pose=P.stand,flip=true,rot=0;
+ const sway=Math.sin(t*2.4)*0.5+0.5;
+ if(t<S[3])pose=blend(P.stand,Object.assign({},P.stand,{torso:-8}),sway),flip=Math.floor(t/1.6)%2===0;
+ else if(t<S[4]){flip=true;pose=Object.assign({},P.stand,{torso:-10,rua:-60});}
+ else if(t<PAY){flip=false;pose=Object.assign({},P.stand,{headTilt:-20,torso:-4});if(t>=S[12])pose=Object.assign({},P.stand,{headTilt:-10});}
+ else {flip=true;const k=cl((t-S[14])/5.4);if(t>=S[14]){x=465+200*eio(k);y=FY-0+(-(MB.top-FY)*0)-Math.sin(k*Math.PI)*60;}pose=t>=S[15]?P.cheer:Object.assign({},P.stand,{torso:-14,lua:-40,rua:30});}
+ let s=benAt(x,y,pose,0.7,YEL,0,1,flip);
+ s+=`<line x1="${x-70}" y1="${y+4}" x2="${x+80}" y2="${y+4}" stroke="${RED}" stroke-width="9" stroke-linecap="round"/>`;
+ return s;}
+function scene(t){let s=snowfall(t);
+ const aDim=t>=PAY?0.45:1, bGlow=t>=PAY?cl((t-PAY)/0.4):(t>=S[3]&&t<S[4]?0.4:0);
+ s+=mountain(MA,'#3a4458','#dfe6f2',aDim,0)+mountain(MB,'#4a5a78','#ffffff',1,bGlow);
+ // Gipfel-Etiketten
+ const labA=t>=S[10]&&t<PAY?['STUDIUM','JOB','PROJEKT','BEZIEHUNG'][Math.floor((t-S[10])/1.3)%4]:'REISE A';
+ s+=tag(MA.x,MA.top-40,labA,t>=S[10]&&t<PAY?ORANGE:'#cfd6e6','#05070c',26);
+ s+=tag(MB.x,MB.top-40,t>=PAY?'WAS DU WILLST':'REISE B',t>=PAY?GREEN:'#cfd6e6','#05070c',26);
+ // Tickets
+ const to=env(t,S[1]+0.1,S[6],0.15,0.3);if(to>0){const st=t>=S[2]+0.3?'BEZAHLT':null;
+  s+=ticket(MA.x,MA.top+150,'100 $','WENIGER SPASS',t>=S[4]&&t<S[5]?RED:'#8a93a3',to,eb(cl((t-S[1]-0.1)/0.35)),st);
+  s+=ticket(MB.x,MB.top+170,'50 $','MEHR SPASS ★',YEL,cl((t-S[1]-2.2)/0.2)*to,eb(cl((t-S[1]-2.2)/0.35)),st);}
+ // investierte Zeit auf A
+ if(t>=S[11]&&t<S[15]){const o=env(t,S[11],S[15],0.2,0.3);const k=cl((t-S[11]-0.3)/2.2);const crumble=t>=S[14]?cl((t-S[14]-0.6)/1.2):0;
+  s+=`<g opacity="${o*(1-crumble)}" transform="translate(0,${crumble*60})">`+txt(MA.x,MA.top+120,'SCHON INVESTIERT',24,ORANGE,900)+`<rect x="${MA.x-130}" y="${MA.top+138}" width="260" height="34" rx="10" fill="#1a2030"/><rect x="${MA.x-130}" y="${MA.top+138}" width="${260*k}" height="34" rx="10" fill="${ORANGE}"/></g>`;
+  if(crumble>0.6)s+=txt(MA.x,MA.top+160,'WEG.',44,'#8a93a3',900,cl((crumble-0.6)/0.3));}
+ s+=ben(t);
+ // Gedankenblase 100 $ verschwendet
+ if(t>=S[7]+0.3&&t<S[8]){const o=env(t,S[7]+0.3,S[8],0.15,0.25);s+=`<g opacity="${o}" transform="translate(465,${FY-410}) scale(${eb(cl((t-S[7]-0.3)/0.3))})"><rect x="-175" y="-40" width="350" height="70" rx="30" fill="${RED}"/>${txt(0,10,'100 $ VERSCHWENDET!',30,WHITE,900)}<circle cx="-20" cy="48" r="10" fill="${RED}"/><circle cx="-8" cy="72" r="6" fill="${RED}"/></g>`;}
+ return s;}
+// ---------- Panels
+function panel(t,a,b){const o=env(t,a,b,0.25,0.25);return o>0?`<rect x="55" y="975" width="820" height="440" rx="30" fill="#05070c" opacity="${0.94*o}" stroke="#2a3444" stroke-width="${4*o}"/>`:''}
+function votes(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1050,'61 STUDIERENDE ENTSCHEIDEN:',34,WHITE,900);
+ for(let i=0;i<61;i++){const toA=i<33;const q=eo(cl((t-a-0.4-i*0.035)/0.4));const ia=toA?i:i-33;const cols=11;const c=ia%cols,r=Math.floor(ia/cols);
+  const tx=toA?95+c*32:470+c*32, ty=1120+r*40;const sx=465,sy=1100;const x=sx+(tx-sx)*q,y=sy+(ty-sy)*q;s+=`<circle cx="${x+12}" cy="${y}" r="12" fill="${toA?RED:YEL}" opacity="${cl(q*3)}"/>`;}
+ s+=txt(270,1300,'A: 33',40,RED,900,cl((t-a-2.6)/0.3))+txt(650,1300,'B: 28',40,YEL,900,cl((t-a-2.6)/0.3));
+ s+=tag(465,1375,'54 % NAHMEN DIE TEURE REISE',RED,'#05070c',30,cl((t-a-3.2)/0.25),eb(cl((t-a-3.2)/0.3)));return s+'</g>';}
+function money(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1050,'DEIN GELD – SO ODER SO:',36,WHITE,900);
+ const k=eio(cl((t-a-0.8)/1.0));[[290,'100 $'],[640,'50 $']].forEach(([x,v],i)=>{s+=`<g transform="translate(${x},${1170+k*40}) " opacity="${1-0.6*k}"><rect x="-110" y="-50" width="220" height="100" rx="14" fill="${k>0.5?'#2a3444':'#1f5d33'}" stroke="${k>0.5?'#5c6b85':GREEN}" stroke-width="5"/>${txt(0,16,v,52,WHITE,900)}</g>`;});
+ s+=tag(465,1330,'150 $ WEG – EGAL, WIE DU WÄHLST',RED,'#05070c',30,cl((t-a-1.6)/0.25),eb(cl((t-a-1.6)/0.3)));return s+'</g>';}
+function theater(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1048,'THEATER-ABO: BESUCHE (1. SAISONHÄLFTE)',28,WHITE,900);
+ [['VOLLER PREIS (15 $)',4.11,GREEN,0.3],['MIT 2 $ RABATT',3.32,'#8a93a3',0.9],['MIT 7 $ RABATT',3.29,'#8a93a3',1.3]].forEach(([lab,v,c,d],i)=>{const q=eo(cl((t-a-d)/0.8));const y=1085+i*95;
+  s+=`<g opacity="${cl(q*2)}">`+txt(95,y+26,lab,28,'#cfd6e6',900,1,'start')+`<rect x="95" y="${y+38}" width="620" height="40" rx="10" fill="#1a2030"/><rect x="95" y="${y+38}" width="${620*v/5*q}" height="40" rx="10" fill="${c}"/>`+txt(95+620*v/5*q+14,y+70,fmt(v*q,2),30,WHITE,900,1,'start')+'</g>';});
+ if(t>=S[9])s+=tag(465,1385,'WEGEN DES PREISES – NICHT DER STÜCKE',YEL,'#05070c',28,cl((t-S[9])/0.25),eb(cl((t-S[9])/0.3)));
+ return s+'</g>';}
+// ---------- SFX
+window.SFXC=()=>{const c=[[0,'whoosh'],[0.05,'boom']];for(let k=1;k<3;k++)c.push([k*1.6,'tick']);
+ c.push([S[1],'whoosh'],[S[1]+0.1,'pop'],[S[1]+2.2,'pop'],[S[1]+3.0,'ding'],[S[2],'whoosh'],[S[2]+0.3,'buzz'],[S[3],'whoosh'],[S[3]+0.2,'pop'],[S[4],'whoosh']);
+ for(let i=0;i<61;i+=4)c.push([S[4]+0.4+i*0.035,'tick']);c.push([S[4]+2.6,'pop'],[S[4]+3.2,'boom']);
+ c.push([S[5],'whoosh'],[S[5]+0.3,'pop'],[S[6],'whoosh'],[S[6]+0.8,'buzz'],[S[6]+1.6,'pop'],[S[7],'whoosh'],[S[7]+0.3,'buzz'],[S[8],'whoosh'],[S[8]+0.3,'pop'],[S[8]+0.9,'pop'],[S[8]+1.3,'pop'],[S[9],'whoosh'],[S[9]+0.2,'ding']);
+ c.push([S[10],'whoosh']);for(let k=0;k<4;k++)c.push([S[10]+k*1.3,'pop']);c.push([S[11],'whoosh']);for(let k=0;k<8;k++)c.push([S[11]+0.3+k*0.28,'tick']);
+ c.push([S[12],'whoosh']);for(let k=0;k<12;k++)c.push([S[12]+0.3+k*((PAY-S[12]-0.4)/12),'tick']);
+ c.push([PAY,'boom'],[PAY+0.05,'ding'],[S[14],'whoosh'],[S[14]+0.6,'buzz'],[S[15],'whoosh'],[S[15]+0.3,'ding'],[SAVE,'whoosh'],[SAVE+0.2,'pop'],[SAVE+0.8,'ding']);return c;};
+// ---------- Render
+window.render=function(t){let s=bg(t<0.6?0.45*(1-t/0.6)+0.12:(t>=S[12]&&t<PAY?0.3:(t>=S[4]&&t<S[5]?0.2:0)),t>=PAY&&t<SAVE?0.55:0);
+ s+=head();
+ const so=env(t,-1,SAVE,0.001,0.3);if(so>0){const z=(HV==='B'&&t<S[1])?'translate(465,700) scale(1.15) translate(-465,-700)':'';s+=`<g opacity="${so}" transform="${z}">`+scene(t)+'</g>';}
+ const co=env(t,-1,S[5],0.001,0.3);let cm={},items=[['REISE A','100 $ · WENIGER SPASS'],['REISE B','50 $ · MEHR SPASS']];
+ if(t<S[3])cm={hl:Math.floor(t/1.2)%2};else if(t<S[4])cm={hl:1};else {cm={bad:0};items=[['54 %','NAHMEN DIE TEURE A'],['46 %','NAHMEN B']];}
+ if(t<S[4]+0.2||t>=S[4]+4.6) {if(HV!=='C'||t>S[1])s+=cards(t,1150,items,co*(t>=S[4]&&t<S[4]+4.6?0:1),cm);}
+ if(t>=S[10]){const o2=env(t,S[10],SAVE,0.3,0.3);let m2={hl:0};if(t>=S[12]&&t<PAY)m2={hl:Math.floor((t-S[12])/0.6)%2};if(t>=PAY)m2={win:1};s+=cards(t,1150,[['WEITER','WEIL SCHON INVESTIERT'],['NEU','WAS DU HEUTE WÄHLST']],o2*(t>=S[14]+2.3&&t<S[15]?0:1),m2);}
+ if(t>=S[2]+0.3&&t<S[3])s+=stampT(t,S[2]+0.3,S[3],'NICHT ERSTATTBAR',RED,465,1360,44,-5,1.2);
+ s+=panel(t,S[4]+0.1,S[4]+4.7)+votes(t,S[4]+0.1,S[4]+4.7);
+ s+=panel(t,S[6],S[7])+money(t,S[6],S[7]);
+ s+=panel(t,S[8],S[10])+theater(t,S[8],S[10]);
+ s+=shareTag(t,S[5]+0.05,S[6],'SCHICK DAS JEMANDEM,','DER NUR AUS PRINZIP DURCHZIEHT.',1190);
+ s+=LH(t,-1,S[1],300,'ZWEI SKIREISEN.',84,WHITE)+LH(t,-1,S[1],378,'WELCHE NIMMST DU?',64,YEL);
+ s+=L(t,S[1],S[2],300,'A: 100 $. B: 50 $.',84,WHITE)+L(t,S[1]+2.2,S[2],378,'B MACHT MEHR SPASS.',60,YEL);
+ s+=L(t,S[2],S[3],300,'BEIDE BEZAHLT.',90,WHITE)+L(t,S[2]+0.4,S[3],378,'NICHTS GEHT ZURÜCK.',60,RED);
+ s+=L(t,S[3],S[4],300,'KLINGT EINFACH:',86,WHITE)+L(t,S[3]+0.3,S[4],378,'B, ODER?',72,YEL);
+ s+=L(t,S[4],S[5],300,'54 % NAHMEN A.',92,RED)+L(t,S[4]+1.6,S[5],378,'DIE TEURE. MIT WENIGER SPASS.',48,WHITE);
+ s+=L(t,S[5],S[6],300,'KENNST DU WEN,',84,WHITE)+L(t,S[5]+0.3,S[6],378,'DER SICH DURCHQUÄLT?',58,YEL);
+ s+=L(t,S[6],S[7],300,'DAS GELD IST WEG.',84,WHITE)+L(t,S[6]+0.4,S[7],378,'SO ODER SO.',64,RED);
+ s+=L(t,S[7],S[8],300,'ABER ES FÜHLT SICH AN',68,WHITE)+L(t,S[7]+0.4,S[8],378,'WIE VERSCHWENDUNG.',62,RED);
+ s+=L(t,S[8],S[9],300,'IM THEATER:',96,WHITE)+L(t,S[8]+0.4,S[9],378,'VOLLZAHLER KAMEN ÖFTER.',54,YEL);
+ s+=L(t,S[9],S[10],300,'NICHT WEGEN DER STÜCKE.',66,WHITE)+L(t,S[9]+1.2,S[10],378,'WEGEN DES PREISES.',62,RED);
+ s+=L(t,S[10],S[11],300,'UND JETZT: DU.',96,WHITE)+L(t,S[10]+0.6,S[11],378,'STUDIUM. JOB. PROJEKT.',58,ORANGE);
+ s+=L(t,S[11],S[12],300,'NUR NOCH WEGEN',88,WHITE)+L(t,S[11]+0.4,S[12],378,'DER ZEIT, DIE DRINSTECKT?',52,ORANGE);
+ s+=L(t,S[12],PAY,300,'EINE FRAGE',100,WHITE)+L(t,S[12]+0.4,PAY,378,'KLÄRT DAS SOFORT.',62,YEL);
+ if(t>=PAY&&t<S[14]){const o=env(t,PAY,S[14],0.001,0.25),z=1.4-0.4*eb((t-PAY)/0.35);s+=`<g opacity="${o}" transform="translate(540,300) scale(${z})">${txt(0,0,'WÜRDE ICH DAS',90,GREEN,900,1,'middle',1)}</g>`+L(t,PAY+0.3,S[14],378,'HEUTE NEU ANFANGEN?',62,WHITE);}
+ s+=L(t,S[14],S[15],300,'WENN NEIN:',96,WHITE)+L(t,S[14]+0.5,S[15],378,'WAS WEG IST, IST WEG.',60,GREEN);
+ s+=L(t,S[15],SAVE,300,'NIMM DIE REISE,',88,GREEN)+L(t,S[15]+0.4,SAVE,378,'AUF DIE DU LUST HAST.',60,WHITE);
+ if(t>=S[14]+2.4&&t<S[15])s+=tag(465,1150,'ES ZÄHLT NUR, WAS VOR DIR LIEGT',GREEN,'#05070c',32,cl((t-S[14]-2.4)/0.25),eb(cl((t-S[14]-2.4)/0.3)));
+ if(t>=PAY+0.5&&t<S[14])s+=tag(465,1340,'NEIN? DANN IST ES SUNK COST.',GREEN,'#05070c',30,cl((t-PAY-0.5)/0.25),eb(cl((t-PAY-0.5)/0.3)));
+ s+=cpill(t,S[6]+0.2,S[8]-0.2,'WELCHE REISE HÄTTEST DU GENOMMEN?');
+ s+=SRC(t,S[4],SAVE,'Arkes & Blumer (1985), Organ. Behav. Hum. Decis. Process. 35','Skireise N = 61 (33 A / 28 B) · Theater-Abo N = 54');
+ s+=endCard(t,SAVE,'SCHICK DAS','JEMANDEM, DER SICH','GERADE DURCHQUÄLT.');
+ s+=brand();
+ document.getElementById('stage').innerHTML=s;
+ const fl=document.getElementById('flash');const g=env(t,PAY,PAY+0.7,0.001,0.6);fl.style.background=GREEN;fl.style.opacity=0.38*g;
+};
+render(0);
+</script></body></html>
