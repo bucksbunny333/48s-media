@@ -1,0 +1,122 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#000;font-family:Inter;color:#fff;overflow:hidden;position:relative}
+svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#flash{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920"></svg><div id="flash"></div>
+<script src="rig.js"></script><script src="poses.js"></script><script src="kit.js"></script><script src="h.js"></script><script src="k27.js"></script><script src="k29.js"></script><script src="timing.js"></script>
+<script>
+// „Wo ist dein Kopf?“ – Killingsworth & Gilbert (2010), Science 330:932
+window.DUR=61.0; const PAY=S[11]+0.0, SAVE=58.75; const HV=(location.hash||'#A').slice(1);
+const P12=S[12];
+// ---------- 2 Optionskarten (eigene Größen)
+function cards(t,y,items,o,m={}){if(o<=0)return'';const w=385,g=30,x0=465-(2*w+g)/2;let s=`<g opacity="${o}">`;
+ items.forEach((v,i)=>{const x=x0+i*(w+g);const hl=m.hl===i,win=m.win===i,dim=m.win!=null&&!win;const col=win?GREEN:(hl?YEL:'#2a3444');
+  s+=`<g transform="translate(${x+w/2},${y}) scale(${hl?1.04:1})" opacity="${dim?0.35:1}"><rect x="${-w/2}" y="-95" width="${w}" height="190" rx="26" fill="${win?'#0f2a17':'#0b0f16'}" stroke="${col}" stroke-width="${hl||win?9:5}"/><circle cx="${-w/2+46}" cy="-50" r="28" fill="${col}"/>`+txt(-w/2+46,-39,'AB'[i],32,(hl||win)?'#05070c':WHITE,900)+txt(20,18,v[0],52,WHITE,900)+txt(0,70,v[1],26,'#cfd6e6',900)+(win?txt(w/2-34,-50,'✓',50,GREEN,900):'')+'</g>';});
+ return s+'</g>';}
+// ---------- Ben + Gedanken-Ballon
+const BX=465, FY=930, HOME=[465,505];
+const SPOTS=[[200,540,'GESTERN'],[760,500,'MORGEN'],[230,660,'STREIT'],[770,650,'TO-DO'],[190,500,'URLAUB'],[780,560,'WAS DENKT SIE?']];
+function bPos(t){ // returns [x,y,label,away]
+ if(t>=P12){const k=eio(cl((t-P12)/0.55));const fx=800,fy=520;return [fx+(HOME[0]-fx)*k,fy+(HOME[1]-fy)*k,k>0.6?'HIER':'',1-k];}
+ if(t>=S[10]){const sh=drumO(t,S[10]+1.5,P12);return [800+sh,520,t>S[10]+0.4?'?':'WOANDERS',1];}
+ let ph,per; if(t<S[2]){per=2.4;ph=t/per;} else {per=3.0;ph=(t-S[2])/per+0.5;}
+ const i=Math.floor(ph)%SPOTS.length, j=(i+1)%SPOTS.length, f=ph-Math.floor(ph);
+ // go out to spot i, return halfway home, then to j
+ const a=SPOTS[i], b=SPOTS[j]; const mid=[(HOME[0]+a[0]+b[0])/3,(HOME[1]+a[1]+b[1])/3+20];
+ let x,y; if(f<0.5){const k=eio(f/0.5);x=a[0]+(mid[0]-a[0])*k;y=a[1]+(mid[1]-a[1])*k;} else {const k=eio((f-0.5)/0.5);x=mid[0]+(b[0]-mid[0])*k;y=mid[1]+(b[1]-mid[1])*k;}
+ x+=Math.sin(t*3.1)*8; y+=Math.cos(t*2.3)*6; return [x,y,f<0.5?a[2]:b[2],1];}
+function balloon(t,o=1){const [x,y,lab,aw]=bPos(t);const head=[BX,FY-139-150*0.8-18*0.8-35];
+ const col=t>=P12?GREEN:(aw>0.5?YEL:GREEN);
+ let s=`<g opacity="${o}">`;
+ // Schnur
+ const cx=(x+head[0])/2+Math.sin(t*2)*20, cy=Math.max(y,head[1])+40;
+ s+=`<path d="M${head[0]},${head[1]-36} Q${cx},${cy} ${x},${y+62}" stroke="${col}" stroke-width="4" fill="none" stroke-dasharray="${aw>0.5?'10 8':'0'}" opacity=".9"/>`;
+ s+=`<circle cx="${x}" cy="${y}" r="62" fill="#141a26" stroke="${col}" stroke-width="7"/>`;
+ s+=`<circle cx="${x-30}" cy="${y-28}" r="10" fill="${col}" opacity=".35"/>`;
+ s+=txt(x,y+12,'KOPF',30,col,900);
+ if(lab){const w=lab.length*17+40;const lx=Math.min(Math.max(x,65+w/2),1015-w/2);s+=`<g transform="translate(${lx},${y-92})"><rect x="${-w/2}" y="-24" width="${w}" height="40" rx="12" fill="${col}"/>${txt(0,6,lab,24,'#05070c',900)}</g>`;}
+ return s+'</g>';}
+function ben(t){let pose=P.stand;if(t>=P12)pose=blend(P.reach,P.cheer,cl((t-P12-0.3)/0.4));else if(t>=S[10]+1.5)pose=P.reach;else if(t>=S[7]&&t<S[10])pose=Object.assign({},P.stand,{headTilt:-25,torso:-6});
+ let s='';
+ // Standort-Pin unter Ben
+ const pc=t>=P12?GREEN:'#cfd6e6';s+=`<ellipse cx="${BX}" cy="${FY+12}" rx="120" ry="20" fill="${pc}" opacity=".18"/><g transform="translate(${BX+150},${FY-10})"><path d="M0,0 C-26,-30 -30,-48 -30,-60 A30,30 0 1,1 30,-60 C30,-48 26,-30 0,0Z" fill="${pc}"/><circle cx="0" cy="-60" r="11" fill="#05070c"/></g>`;
+ s+=txt(BX+150,FY+40,'DU BIST HIER',22,pc,900);
+ s+=benAt(BX,FY,pose,0.8,YEL,0,1,true);
+ return s;}
+// ---------- Panel-Szenen unten
+function panel(t,a,b){const o=env(t,a,b,0.25,0.25);return o>0?`<rect x="55" y="975" width="820" height="440" rx="30" fill="#05070c" opacity="${0.94*o}" stroke="#2a3444" stroke-width="${4*o}"/>`:''}
+function donut(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';const k=eo(cl((t-a-0.2)/1.6));const r=140,C=2*Math.PI*r,v=46.9*k;
+ return `<g opacity="${o}"><circle cx="465" cy="1195" r="${r}" fill="none" stroke="#1f2633" stroke-width="44"/><circle cx="465" cy="1195" r="${r}" fill="none" stroke="${RED}" stroke-width="44" stroke-dasharray="${C*v/100} ${C}" transform="rotate(-90 465 1195)"/>`+txt(465,1215,fmt(v,1)+' %',66,WHITE,900)+txt(465,1385,'DEINER WACHEN ZEIT: KOPF WOANDERS',30,'#cfd6e6',900)+'</g>';}
+function dayBar(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1050,'16 WACHE STUNDEN',36,WHITE,900);
+ const fill=7.5*eo(cl((t-a-0.6)/2.2));
+ for(let h=0;h<16;h++){const c=h%8,r=Math.floor(h/8);const x=83+c*97,y=1085+r*120;s+=`<rect x="${x}" y="${y}" width="85" height="100" rx="14" fill="#0b0f16" stroke="#2a3444" stroke-width="4"/>`;
+  const f=cl(fill-h);if(f>0)s+=`<rect x="${x}" y="${y}" width="${85*f}" height="100" rx="14" fill="${RED}" opacity=".9"/>`;s+=txt(x+42,y+62,String(7+h),30,f>0.5?'#05070c':'#5c6b85',900);}
+ s+=txt(465,1360,'= '+fmt(fill,1)+' STD. JEDEN TAG WOANDERS',36,RED,900,cl((t-a-1.0)/0.3));
+ s+=txt(465,1400,'Beispiel: 16 wache Std. × 46,9 %',24,'#8a93a3',700,cl((t-a-1.0)/0.3));return s+'</g>';}
+function chips(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1050,'BEI JEDER TÄTIGKEIT',38,WHITE,900);
+ const L=['ESSEN','ARBEIT','GESPRÄCH','SPORT','PENDELN'];L.forEach((w,i)=>{const q=eb(cl((t-a-0.4-i*0.55)/0.35));const y=1100+i*52;
+  s+=`<g opacity="${cl(q)}">`+txt(110,y+30,w,30,'#cfd6e6',900,1,'start')+`<rect x="330" y="${y+4}" width="500" height="34" rx="10" fill="#1a2030"/><rect x="330" y="${y+4}" width="${500*0.3*cl(q)}" height="34" rx="10" fill="${YEL}"/>`+txt(500,y+32,'≥ 30 %',26,YEL,900,1,'start')+'</g>';});
+ s+=txt(465,1385,'MINDESTENS JEDER 3. MOMENT  (AUSSER BEI EINER)',24,'#8a93a3',800,cl((t-a-3.2)/0.3));return s+'</g>';}
+function moodBars(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1048,'WIE GLÜCKLICH? (SCHEMATISCH)',32,WHITE,900);
+ const k=eo(cl((t-a-0.3)/1.0));const nice=t>=S[9];const rows=[['KOPF HIER',0.78,GREEN,0],['KOPF WOANDERS',0.52,RED,0.6]];if(nice)rows.splice(1,0,['SCHÖNE GEDANKEN',0.78,YEL,S[9]-a+0.3]);
+ rows.forEach(([lab,v,c,d],i)=>{const q=eo(cl((t-a-0.3-d)/0.9));const y=1090+i*92;s+=`<g opacity="${cl(q*2)}">`+txt(95,y+26,lab,28,'#cfd6e6',900,1,'start')+`<rect x="95" y="${y+38}" width="740" height="36" rx="10" fill="#1a2030"/><rect x="95" y="${y+38}" width="${740*v*q}" height="36" rx="10" fill="${c}"/>`+'</g>';});
+ if(nice)s+=tag(465,1395,'SCHÖNE GEDANKEN: KEIN PLUS',YEL,'#05070c',28,cl((t-S[9]-1.8)/0.3),eb(cl((t-S[9]-1.8)/0.3)));
+ else s+=tag(465,1395,'ABSCHWEIFEN = UNGLÜCKLICHER',RED,'#05070c',28,cl((t-a-1.6)/0.3),eb(cl((t-a-1.6)/0.3)));
+ return s+'</g>';}
+function varBars(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1048,'WAS ERKLÄRT DEIN GLÜCK MEHR?',34,WHITE,900);
+ [['WAS DU GERADE TUST',4.6,'#8a93a3',0.3],['OB DU WIRKLICH DA BIST',10.8,GREEN,1.6]].forEach(([lab,v,c,d],i)=>{const q=eo(cl((t-a-d)/0.9));const y=1100+i*130;
+  s+=`<g opacity="${cl(q*2)}">`+txt(95,y+26,lab,30,'#cfd6e6',900,1,'start')+`<rect x="95" y="${y+40}" width="740" height="52" rx="12" fill="#1a2030"/><rect x="95" y="${y+40}" width="${740*v/12*q}" height="52" rx="12" fill="${c}"/>`+txt(Math.max(200,95+740*v/12*q-14),y+78,fmt(v*q,1)+' %',32,'#05070c',900,1,'end')+'</g>';});
+ s+=txt(465,1380,'Anteil erklärter Glücks-Unterschiede (innerhalb einer Person)',22,'#8a93a3',700,cl((t-a-2)/0.3));return s+'</g>';}
+function eyes(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1050,'TIPP: 3 DINGE, DIE DU SIEHST',36,GREEN,900);
+ for(let i=0;i<3;i++){const q=eb(cl((t-a-0.5-i*0.7)/0.35));const x=215+i*250,y=1210;s+=`<g opacity="${cl(q)}" transform="translate(${x},${y}) scale(${0.6+0.4*q})"><path d="M-90,0 Q0,-80 90,0 Q0,80 -90,0Z" fill="#0f2a17" stroke="${GREEN}" stroke-width="8"/><circle cx="0" cy="0" r="30" fill="${GREEN}"/><circle cx="0" cy="0" r="12" fill="#05070c"/></g>`+txt(x,1330,String(i+1),44,GREEN,900,cl(q));}
+ s+=txt(465,1395,'Kopf zurück ins Hier – dauert 10 Sekunden',24,'#8a93a3',700,cl((t-a-2.6)/0.3));return s+'</g>';}
+// ---------- SFX
+window.SFXC=()=>{const c=[[0,'whoosh'],[0.05,'boom']];for(let k=1;k<4;k++)c.push([k*1.2,'tick']);
+ c.push([S[1],'whoosh'],[S[1]+0.2,'pop'],[S[2],'whoosh'],[S[2]+0.3,'ding'],[S[3],'whoosh']);for(let k=0;k<8;k++)c.push([S[3]+0.2+k*0.2,'tick']);c.push([S[3]+1.9,'boom']);
+ c.push([S[4],'whoosh']);for(let k=0;k<8;k++)c.push([S[4]+0.6+k*0.28,'tick']);c.push([S[4]+3.0,'buzz']);
+ c.push([S[5],'whoosh'],[S[5]+0.3,'pop'],[S[6],'whoosh']);for(let k=0;k<5;k++)c.push([S[6]+0.4+k*0.55,'pop']);
+ c.push([S[7],'whoosh'],[S[8],'whoosh'],[S[8]+1.6,'buzz'],[S[9],'whoosh'],[S[9]+0.3,'pop'],[S[9]+1.8,'buzz'],[S[10],'whoosh'],[S[10]+0.3,'pop'],[S[10]+1.6,'ding']);
+ c.push([S[11]-0.0,'whoosh']);for(let k=0;k<10;k++)c.push([S[10]+1.5+k*((P12-S[10]-1.6)/10),'tick']);
+ c.push([P12,'boom'],[P12+0.05,'ding'],[S[13],'whoosh']);for(let i=0;i<3;i++)c.push([S[13]+0.5+i*0.7,'pop']);c.push([S[14],'whoosh'],[S[14]+0.3,'ding'],[SAVE,'whoosh'],[SAVE+0.2,'pop'],[SAVE+0.8,'ding']);return c;};
+// ---------- Render
+window.render=function(t){let s=bg(t<0.6?0.45*(1-t/0.6)+0.12:(t>=S[10]+1.5&&t<P12?0.35:(t>=S[8]&&t<S[9]?0.2:0)),t>=P12&&t<SAVE?0.55:0);
+ s+=head();
+ // Szene Ben + Ballon (immer, außer Endkarte)
+ const sc=env(t,-1,SAVE,0.001,0.3);if(sc>0){const z=(HV==='B'&&t<S[1])?'translate(465,700) scale(1.3) translate(-465,-700)':'';s+=`<g opacity="${sc}" transform="${z}">`+ben(t)+balloon(t)+'</g>';}
+ // Karten
+ const co=env(t,-1,S[3],0.001,0.3);let cm={};if(t<S[1])cm={hl:Math.floor(t/1.2)%2};else if(t<S[2])cm={hl:0};else cm={win:1};
+ if(HV!=='C'||t>2)s+=cards(t,1150,[['AB UND ZU','1 VON 10 MOMENTEN'],['STÄNDIG','1 VON 2 MOMENTEN']],co,cm);
+ if(t>=S[1]+0.2&&t<S[2])s+=tag(275,1030,'DIE MEISTEN TIPPEN A',YEL,'#05070c',26,cl((t-S[1]-0.2)/0.2),eb(cl((t-S[1]-0.2)/0.3)));
+ if(t>=S[2]+0.3&&t<S[3])s+=stampT(t,S[2]+0.3,S[3],'FAST JEDER 2. MOMENT',GREEN,465,1360,46,-5,1.2);
+ s+=panel(t,S[3],S[7])+donut(t,S[3],S[4])+dayBar(t,S[4],S[5]);
+ s+=chips(t,S[6],S[7]);
+ s+=panel(t,S[8],S[11])+moodBars(t,S[8],S[10])+varBars(t,S[10],S[11]);
+ s+=panel(t,S[13],S[14])+eyes(t,S[13],S[14]);
+ s+=shareTag(t,S[5]+0.05,S[6],'SCHICK DAS JEMANDEM,','DER BEIM ZUHÖREN IMMER WOANDERS IST.',1190);
+ // Überschriften
+ s+=LH(t,-1,S[1],300,'WIE OFT BIST DU',78,WHITE)+LH(t,-1,S[1],378,'GEDANKLICH WOANDERS?',64,YEL);
+ s+=L(t,S[1],S[2],300,'DIE MEISTEN TIPPEN:',76,WHITE)+L(t,S[1]+0.6,S[2],378,'AB UND ZU.',64,YEL);
+ s+=L(t,S[2],S[3],300,'FALSCH.',110,RED)+L(t,S[2]+0.5,S[3],378,'FAST JEDER ZWEITE MOMENT.',54,GREEN);
+ s+=L(t,S[3],S[4],300,'47 % DEINER ZEIT:',84,WHITE)+L(t,S[3]+0.8,S[4],378,'KOPF NICHT DA, WO DU BIST.',50,YEL);
+ s+=L(t,S[4],S[5],300,'7,5 STUNDEN.',100,RED)+L(t,S[4]+0.8,S[5],378,'JEDEN TAG.',64,WHITE);
+ s+=L(t,S[5],S[6],300,'KENNST DU WEN,',84,WHITE)+L(t,S[5]+0.3,S[6],378,'DER NIE RICHTIG ZUHÖRT?',54,YEL);
+ s+=L(t,S[6],S[7],300,'UND DAS ÜBERALL.',84,WHITE)+L(t,S[6]+0.6,S[7],378,'MIND. JEDER 3. MOMENT.',56,YEL);
+ s+=L(t,S[7],S[8],300,'DAS PROBLEM',96,WHITE)+L(t,S[7]+0.4,S[8],378,'IST NICHT DIE ZEIT.',60,RED);
+ s+=L(t,S[8],S[9],300,'KOPF WEG =',100,WHITE)+L(t,S[8]+0.6,S[9],378,'UNGLÜCKLICHER.',64,RED);
+ s+=L(t,S[9],S[10],300,'SOGAR BEI',96,WHITE)+L(t,S[9]+0.3,S[10],378,'SCHÖNEN GEDANKEN.',62,YEL);
+ s+=L(t,S[10],S[11],300,'NICHT WAS DU TUST,',76,WHITE)+L(t,S[10]+1.6,S[11],378,'SONDERN OB DU DA BIST.',56,GREEN);
+ s+=L(t,S[11],P12,300,'WIE HOLST DU',90,WHITE)+L(t,S[11]+0.3,P12,378,'IHN ZURÜCK?',66,YEL);
+ if(t>=P12&&t<S[13]){const o=env(t,P12,S[13],0.001,0.25),z=1.5-0.5*eb((t-P12)/0.35);s+=`<g opacity="${o}" transform="translate(540,310) scale(${z})">${txt(0,0,'MERK ES. SAG: HIER.',80,GREEN,900,1,'middle',1)}</g>`;}
+ s+=L(t,S[13],S[14],300,'DANN: 3 DINGE,',86,GREEN)+L(t,S[13]+0.4,S[14],378,'DIE DU GERADE SIEHST.',56,WHITE);
+ s+=L(t,S[14],SAVE,300,'DEIN LEBEN PASSIERT',76,WHITE)+L(t,S[14]+0.8,SAVE,378,'NUR AN EINEM ORT: HIER.',56,GREEN);
+ s+=cpill(t,S[6]+0.3,S[7]-0.2,'WO WAR DEIN KOPF GERADE?');
+ s+=SRC(t,S[3],SAVE,'Killingsworth & Gilbert (2010), Science 330:932 · 2.250 Erw.','~250.000 Momente · 46,9 % abgeschweift · Balken schematisch');
+ s+=endCard(t,SAVE,'SCHICK DAS','JEMANDEM, DER NIE','RICHTIG ZUHÖRT.');
+ s+=brand();
+ document.getElementById('stage').innerHTML=s;
+ const fl=document.getElementById('flash');const g=env(t,P12,P12+0.7,0.001,0.6);fl.style.background=GREEN;fl.style.opacity=0.38*g;
+};
+render(0);
+</script></body></html>
