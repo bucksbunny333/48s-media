@@ -1,0 +1,156 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#000;font-family:Inter;color:#fff;overflow:hidden;position:relative}
+svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#flash{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920"></svg><div id="flash"></div>
+<script src="rig.js"></script><script src="poses.js"></script><script src="kit.js"></script><script src="h.js"></script><script src="k27.js"></script><script src="k29.js"></script><script src="timing.js"></script>
+<script>
+// „Was bereust du mit 80?“ – Gilovich & Medvec (1994), JPSP 67(3); Davidai & Gilovich (2018), Emotion; Replikation Yeung & Feldman (2022), Collabra
+window.DUR=61.0; const PAY=S[13], END=58.2; const HV=(location.hash||'#A').slice(1);
+const FL=930, DA=250, DB=790, DW=210, DH=380;
+function cardsW(t,y,items,o=1,mode={}){if(o<=0)return'';const w=385,g=30,x0=465-(2*w+g)/2;let s=`<g opacity="${o}">`;
+ items.forEach((v,i)=>{const x=x0+i*(w+g);const hl=mode.hl===i,win=mode.win===i,dim=mode.win!=null&&!win;const col=win?GREEN:(hl?YEL:'#2a3444');const sz=Math.min(58,Math.floor(300/(v[0].length*0.64)));
+  s+=`<g transform="translate(${x+w/2},${y}) scale(${hl?1.04:1})" opacity="${dim?0.35:1}"><rect x="${-w/2}" y="-95" width="${w}" height="190" rx="26" fill="${win?'#0f2a17':'#0b0f16'}" stroke="${col}" stroke-width="${hl||win?9:5}"/><circle cx="${-w/2+46}" cy="-50" r="28" fill="${col}"/>`+txt(-w/2+46,-39,'AB'[i],32,(hl||win)?'#05070c':WHITE,900)+txt(20,24,v[0],sz,WHITE,900)+txt(0,72,v[1],26,'#cfd6e6',900)+(win?txt(w/2-34,-50,'✓',50,GREEN,900):'')+'</g>';});
+ return s+'</g>';}
+// Tür: open 0..1, inner: Farbe des Lichts
+function door(x,open,light,lab,labCol,o=1,sc=1){const w=DW,h=DH,x0=x-w/2,y0=FL-h;let s=`<g opacity="${o}" transform="translate(${x},${FL}) scale(${sc}) translate(${-x},${-FL})">`;
+ s+=`<rect x="${x0-14}" y="${y0-14}" width="${w+28}" height="${h+14}" rx="8" fill="#2a3444"/>`;
+ s+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="${open>0?light:'#05070c'}"/>`;
+ if(open<=0&&light!=='#05070c'){s+=`<rect x="${x0}" y="${FL-8}" width="${w}" height="8" fill="${light}" opacity=".9"/><path d="M${x0},${FL} L${x0-60},${FL+60} L${x0+w+60},${FL+60} L${x0+w},${FL}Z" fill="${light}" opacity=".18"/>`;}
+ if(open>0)s+=`<path d="M${x0},${FL} L${x0-90},${FL+80} L${x0+w+90},${FL+80} L${x0+w},${FL}Z" fill="${light}" opacity="${0.25*open}"/>`;
+ // Türblatt (Perspektive: schrumpft nach links)
+ const lw=w*(1-0.82*open), skew=36*open;
+ s+=`<path d="M${x0},${y0} L${x0+lw},${y0+skew} L${x0+lw},${FL-skew} L${x0},${FL}Z" fill="#6b4f3a" stroke="#3a2a1f" stroke-width="5"/>`;
+ if(open<0.5){s+=`<rect x="${x0+24}" y="${y0+30}" width="${lw-48}" height="140" rx="6" fill="none" stroke="#3a2a1f" stroke-width="5"/><rect x="${x0+24}" y="${y0+200}" width="${lw-48}" height="140" rx="6" fill="none" stroke="#3a2a1f" stroke-width="5"/><circle cx="${x0+lw-30}" cy="${y0+h/2+10}" r="10" fill="${YEL}"/>`;}
+ if(lab)s+=tag(x,y0-44,lab,labCol||WHITE,'#05070c',24);
+ return s+'</g>';}
+function cane(x,y,sc){return `<line x1="${x-58*sc}" y1="${y-200*sc}" x2="${x-74*sc}" y2="${y}" stroke="#8a6a4a" stroke-width="${10*sc}" stroke-linecap="round"/>`}
+// ---------- Szene
+function scene(t){let s='';
+ // Boden + Wand
+ s+=`<rect x="0" y="${FL}" width="1080" height="6" fill="#2a3444"/>`;
+ const fade=t>=END?0:1;
+ // Tür A (getan): offen, roter Raum mit ✗ → später Buch
+ let oA=0.55, lA='#3a0f12', labA='GETAN', colA='#cfd6e6';
+ if(t>=S[8]&&t<S[11]){lA='#0f2a17';labA='→ GESCHICHTE';colA=GREEN;}
+ let oB=0, lB='#05070c', labB='NIE PROBIERT', colB=YEL;
+ if(t>=S[2])lB=YEL;else lB=`rgba(255,214,10,${0.35+0.3*Math.sin(t*4)})`; if(t>=S[5]&&t<S[7]){labB='WER ICH SEIN WOLLTE';}
+ if(t>=S[9]&&t<PAY){labB='OFFENE FRAGE';colB=YEL;}
+ if(t>=PAY){oB=eo(cl((t-PAY)/0.6));lB=GREEN;labB='AUFGEMACHT';colB=GREEN;}
+ const scA=t>=S[3]&&t<S[8]?1-0.12*eo(cl((t-S[3])/0.6)):1, scB=t>=S[3]&&t<S[8]?1+0.1*eo(cl((t-S[3])/0.6)):1;
+ const bPulse=(t>=S[9]&&t<PAY)?1+0.02*Math.sin(t*5):1;
+ s+=door(DA,oA,lA,labA,colA,fade,scA);
+ // Inhalt Tür A
+ if(t<S[8]||t>=S[11]){const q=t>=S[3]&&t<S[8]?1-0.4*eo(cl((t-S[3])/0.6)):1;s+=xmark(DA+30,FL-190,40*q*scA,0.8*fade);}
+ else{const q=eb(cl((t-S[8]-1.2)/0.4));s+=`<g transform="translate(${DA+30},${FL-190}) scale(${q})"><rect x="-50" y="-36" width="100" height="72" rx="8" fill="${GREEN}"/><line x1="0" y1="-36" x2="0" y2="36" stroke="#05070c" stroke-width="5"/>${txt(0,72,'✓',40,GREEN,900)}</g>`;}
+ s+=door(DB,oB,lB,labB,colB,fade,scB*bPulse);
+ if(t<PAY&&t>=-1){const q=t>=S[2]?1:0.6;s+=`<g opacity="${fade}">`+`<g transform="translate(0,${Math.sin(t*3)*8})">`+txt(DB,FL-160,'?',120,YEL,900,0.9*q)+'</g>'+'</g>';}
+ // Was-wäre-wenn-Blasen
+ if(t>=S[10]&&t<S[11]+0.4){const P=[[700,470],[860,545],[680,625],[860,705],[700,785]];P.forEach(([x,y],i)=>{const q=eb(cl((t-S[10]-0.3-i*0.45)/0.3));const o=q*(1-cl((t-S[11])/0.4));if(o>0)s+=`<g opacity="${o}" transform="translate(${x},${y}) scale(${q})">${tag(0,0,'WAS WÄRE, WENN?','#1a2030',YEL,26)}</g>`;});}
+ return s;}
+function ben(t){if(t>=END)return'';let x=520,y=FL,sc=0.58,col='#cfd6e6',pose=Object.assign({},P.stand,{torso:-10,headTilt:-12,lua:-25,lla:-10});let flip=false,old=true;
+ if(t<S[1])pose=blend(pose,Object.assign({},pose,{headTilt:-2}),0.5+0.5*Math.sin(t*1.6));
+ if(t>=S[7]&&t<S[9]){const k=cl((t-S[7])/1.6);x=520-150*eio(k);if(k>0&&k<1)pose=Object.assign({},Math.floor(t*3)%2?P.walkA:P.walkB,{torso:-10});flip=true;}
+ if(t>=S[9]&&t<S[11]){const k=cl((t-S[9])/1.6);x=370+230*eio(k);flip=false;if(k>0&&k<1)pose=Object.assign({},Math.floor(t*3)%2?P.walkA:P.walkB,{torso:-10});}
+ if(t>=S[11]){const k=cl((t-S[11]-0.4)/0.8);old=k<0.5;col=k<0.5?'#cfd6e6':YEL;pose=blend(pose,P.stand,k);x=600;}
+ if(t>=S[12]&&t<PAY){pose=P.reach;x=600+40*eio(cl((t-S[12])/1.5));}
+ if(t>=PAY){x=640+60*eio(cl((t-PAY)/1));pose=t<S[14]?P.reach:P.cheer;}
+ let s=benAt(x,y,pose,sc,col,0,1,flip);
+ if(old)s+=flip?`<g transform="translate(${2*x},0) scale(-1,1)">${cane(x,y,sc)}</g>`:cane(x,y,sc);
+ // Alters-Badge
+ const ay=y-330*sc-60;
+ if(t<S[11]+0.4)s+=tag(x,ay,'80 JAHRE','#cfd6e6','#05070c',24);
+ else if(t<END){const q=eb(cl((t-S[11]-0.4)/0.35));s+=`<g transform="translate(${x},${ay}) scale(${q})">${tag(0,0,'DU · HEUTE',YEL,'#05070c',26)}</g>`;}
+ return s;}
+// ---------- Panels
+function panel(t,a,b,h=440){const o=env(t,a,b,0.25,0.25);return o>0?`<rect x="65" y="975" width="800" height="${h}" rx="30" fill="#05070c" opacity="${0.94*o}" stroke="#2a3444" stroke-width="${4*o}"/>`:''}
+function minifig(x,y,col,sc=1){return `<g transform="translate(${x},${y}) scale(${sc})" stroke="${col}" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="0" cy="-30" r="10" fill="${col}"/><line x1="0" y1="-20" x2="0" y2="8"/><line x1="0" y1="8" x2="-9" y2="26"/><line x1="0" y1="8" x2="9" y2="26"/><line x1="-11" y1="-8" x2="11" y2="-8"/></g>`}
+function crowd(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ const on=t>=S[2]?Math.round(45*eo(cl((t-S[2]-0.2)/1.4))):0;
+ for(let i=0;i<60;i++){const c=i%12,r=Math.floor(i/12);const q=eb(cl((t-a-0.1-i*0.018)/0.25));if(q<=0)continue;
+  const col=i<on?YEL:'#5c6b85';s+=minifig(135+c*60,1060+r*62,col,q*0.95);}
+ if(t>=S[2])s+=txt(465,1395,`${on} VON 60: NIE GETAN`,40,YEL,900);else s+=txt(465,1395,'60 Erwachsene · größte Reue im Leben?',30,'#cfd6e6',800);
+ if(t>=S[2]+1.3)s+=stampT(t,S[2]+1.3,b,'75 %',YEL,700,1210,80,-8,1.5);
+ return s+'</g>';}
+function idealPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1045,'GRÖSSTE REUE – WORUM GING ES?',32,'#cfd6e6',900);
+ [['WER ICH SEIN WOLLTE',0.76,YEL,0.3],['WAS ICH HÄTTE TUN MÜSSEN',0.24,'#8a93a3',0.9]].forEach(([lab,v,c,d],i)=>{const q=eo(cl((t-a-d)/0.9));const y=1090+i*135;
+  s+=`<g opacity="${cl(q*2)}">`+txt(95,y+30,lab,32,WHITE,900,1,'start')+`<rect x="95" y="${y+48}" width="640" height="54" rx="12" fill="#1a2030"/><rect x="95" y="${y+48}" width="${640*v*q}" height="54" rx="12" fill="${c}"/>`+txt(95+640*v*q+14,y+88,Math.round(v*100*q)+' %',36,WHITE,900,1,'start')+'</g>';});
+ s+=txt(465,1385,'Davidai & Gilovich (2018), Studie mit größter Reue',22,'#8a93a3',700);
+ return s+'</g>';}
+function stepsPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ [['FEHLER',RED],['GELERNT',ORANGE],['GESCHICHTE',GREEN]].forEach(([l,c],i)=>{const q=eb(cl((t-a-0.3-i*0.9)/0.35));const x=200+i*265;
+  s+=`<g opacity="${cl(q)}" transform="translate(${x},1150) scale(${q})"><circle r="70" fill="${c}" opacity=".18"/><circle r="70" fill="none" stroke="${c}" stroke-width="8"/>${txt(0,14,String(i+1),48,c,900)}</g>`+txt(x,1270,l,30,c,900,cl(q));
+  if(i<2)s+=txt(x+132,1162,'→',50,WHITE,900,cl((t-a-0.7-i*0.9)/0.3));});
+ s+=txt(465,1360,'Ein Fehler hat ein Ende.',36,WHITE,900,cl((t-a-2.2)/0.3));
+ return s+'</g>';}
+function openPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ s+=txt(465,1080,'DIE NIE GEÖFFNETE TÜR',36,YEL,900);
+ const k=(t-a);for(let i=0;i<4;i++){const q=cl((k-0.4-i*0.5)/0.3);s+=txt(465,1160+i*62,['… was wäre gewesen?','… hätte ich doch?','… wer wäre ich heute?','… war es zu spät?'][i],34,'#cfd6e6',800,q*(1-0.18*i));}
+ s+=txt(465,1395,'So erklären es die Forscher',22,'#8a93a3',700);
+ return s+'</g>';}
+function doorsPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ const L=['DIE NACHRICHT','DER KURS','DAS PROJEKT'];L.forEach((l,i)=>{const q=eb(cl((t-a-0.3-i*0.35)/0.35));const x=205+i*260,y=1250;const op=t>=PAY&&i===1?eo(cl((t-PAY)/0.5)):0;
+  s+=`<g opacity="${cl(q)}" transform="translate(${x},${y}) scale(${q})"><rect x="-75" y="-200" width="150" height="200" rx="6" fill="${op>0?GREEN:'#1a2030'}" stroke="#2a3444" stroke-width="6"/><path d="M-75,-200 L${-75+150*(1-0.8*op)},${-200+20*op} L${-75+150*(1-0.8*op)},${-20*op} L-75,0Z" fill="#6b4f3a"/><circle cx="${-75+150*(1-0.8*op)-22}" cy="-95" r="7" fill="${YEL}"/></g>`+txt(x,y+50,l,26,WHITE,900,cl(q));});
+ s+=txt(465,1385,'Beispiele',22,'#8a93a3',700);
+ return s+'</g>';}
+function smallPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ ['1 NACHRICHT','1 ANMELDUNG','1 ERSTER VERSUCH'].forEach((l,i)=>{const q=eb(cl((t-a-0.2-i*0.9)/0.3));s+=`<g opacity="${cl(q)}" transform="translate(${-50*(1-q)},0)"><circle cx="150" cy="${1080+i*110}" r="34" fill="${GREEN}"/>`+txt(150,1094+i*110,'✓',40,'#05070c',900)+txt(210,1096+i*110,l,46,WHITE,900,1,'start')+'</g>';});
+ return s+'</g>';}
+function endPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ const q1=eb(cl((t-a-0.1)/0.35)),q2=eb(cl((t-a-2.0)/0.35));
+ s+=`<g opacity="${cl(q1)}">`+txt(465,1070,'SCHLIMMSTENFALLS',32,'#cfd6e6',900)+txt(465,1140,'EINE GESCHICHTE.',56,ORANGE,900)+'</g>';
+ s+=`<g opacity="${cl(q2)}" transform="translate(465,1270) scale(${0.8+0.2*q2})">`+txt(0,-40,'BESTENFALLS',32,'#cfd6e6',900)+txt(0,30,'EIN NEUES LEBEN.',60,GREEN,900)+'</g>';
+ return s+'</g>';}
+// ---------- SFX
+window.SFXC=()=>{const c=[[0,'whoosh'],[0.05,'boom']];for(let k=1;k<5;k++)c.push([k*1.2,'tick']);
+ c.push([S[1],'whoosh']);for(let i=0;i<12;i++)c.push([S[1]+0.1+i*0.09,'tick']);
+ c.push([S[2],'whoosh']);for(let k=0;k<7;k++)c.push([S[2]+0.2+k*0.2,'tick']);c.push([S[2]+1.3,'boom'],[S[2]+1.35,'ding']);
+ c.push([S[3],'whoosh'],[S[3]+0.2,'buzz'],[S[4],'whoosh'],[S[4]+0.2,'tick'],[S[4]+0.6,'tick'],[S[5],'whoosh'],[S[5]+0.3,'pop'],[S[5]+0.9,'pop'],[S[6],'whoosh'],[S[6]+0.3,'pop'],[S[7],'whoosh']);
+ c.push([S[8],'whoosh']);for(let i=0;i<3;i++)c.push([S[8]+0.3+i*0.9,'pop']);c.push([S[8]+1.2,'ding'],[S[9],'whoosh']);for(let i=0;i<4;i++)c.push([S[9]+0.4+i*0.5,'tick']);
+ c.push([S[10],'whoosh']);for(let i=0;i<5;i++)c.push([S[10]+0.3+i*0.45,'pop']);c.push([S[11],'whoosh'],[S[11]+0.4,'ding'],[S[12],'whoosh']);for(let i=0;i<3;i++)c.push([S[12]+0.3+i*0.35,'pop']);
+ for(let k=0;k<10;k++)c.push([S[12]+1.4+k*((PAY-S[12]-1.5)/10),'tick']);
+ c.push([PAY,'boom'],[PAY+0.05,'ding'],[S[14],'whoosh']);for(let i=0;i<3;i++)c.push([S[14]+0.2+i*0.9,'pop']);
+ c.push([S[15],'whoosh'],[S[15]+0.1,'pop'],[S[15]+2.0,'ding'],[END,'whoosh'],[END+0.2,'pop'],[END+0.8,'ding']);return c;};
+// ---------- Render
+window.render=function(t){let s=bg(t<0.6?0.3*(1-t/0.6)+0.1:(t>=S[9]&&t<PAY?0.22:0),t>=PAY&&t<END?0.5:0);
+ s+=head();
+ const z=(HV==='B'&&t<S[1])?`translate(${DB},${FL-200}) scale(1.25) translate(${-DB},${-(FL-200)})`:'';
+ s+=`<g transform="${z}">`+scene(t)+ben(t)+'</g>';
+ const co=env(t,-1,S[3],0.001,0.3);let cm={};if(t<S[1])cm={hl:Math.floor(t/1.2)%2};else if(t>=S[2])cm={win:1};
+ if((HV!=='C'||t>1)&&t<S[1]+0.3)s+=cardsW(t,1170,[['GETAN','WAS ICH GEMACHT HAB'],['NIE GEWAGT','WAS ICH NIE PROBIERT HAB']],env(t,-1,S[1]+0.3,0.001,0.3),cm);
+ s+=panel(t,S[1],S[3])+crowd(t,S[1],S[3]);
+ if(t>=S[3]&&t<S[5])s+=cardsW(t,1170,[['DER FEHLER','WAS SCHIEFGING'],['DIE CHANCE','DIE LIEGEN BLIEB']],env(t,S[3],S[5],0.25,0.25),{win:1});
+ s+=panel(t,S[5],S[6])+idealPanel(t,S[5],S[6]);
+ s+=shareTag(t,S[6]+0.05,S[7],'SCHICK DAS JEMANDEM,','DER SEIT JAHREN SAGT: IRGENDWANN.',1190);
+ s+=panel(t,S[8],S[9])+stepsPanel(t,S[8],S[9]);
+ s+=panel(t,S[9],S[11])+openPanel(t,S[9],S[11]);
+ s+=panel(t,S[12],S[14])+doorsPanel(t,S[12],S[14]);
+ s+=panel(t,S[14],S[15])+smallPanel(t,S[14],S[15]);
+ s+=panel(t,S[15],END)+endPanel(t,S[15],END);
+ s+=LH(t,-1,S[1],300,'WAS BEREUST DU',84,WHITE)+LH(t,-1,S[1],378,'MIT 80 MEHR?',72,YEL);
+ s+=L(t,S[1],S[2],300,'FORSCHER FRAGTEN:',80,WHITE)+L(t,S[1]+0.4,S[2],378,'„DEINE GRÖSSTE REUE?“',58,YEL);
+ s+=L(t,S[2],S[3],300,'3 VON 4:',104,YEL)+L(t,S[2]+0.4,S[3],378,'WAS SIE NIE GETAN HABEN.',52,WHITE);
+ s+=L(t,S[3],S[4],300,'NICHT DER FEHLER.',82,WHITE)+L(t,S[3]+0.9,S[4],378,'DIE LIEGEN GELASSENE CHANCE.',46,YEL);
+ s+=L(t,S[4],S[5],300,'UND DAS WAR',96,WHITE)+L(t,S[4]+0.3,S[5],378,'MEISTENS …?',66,YEL);
+ s+=L(t,S[5],S[6],300,'NICHT DIE PFLICHT.',82,WHITE)+L(t,S[5]+1.5,S[6],378,'SONDERN WER SIE SEIN WOLLTEN.',46,YEL);
+ s+=L(t,S[6],S[7],300,'KENNST DU WEN,',86,WHITE)+L(t,S[6]+0.3,S[7],378,'DER IMMER „IRGENDWANN“ SAGT?',46,YEL);
+ s+=L(t,S[7],S[8],300,'WARUM TUT DAS',90,WHITE)+L(t,S[7]+0.3,S[8],378,'SO LANGE WEH?',70,YEL);
+ s+=L(t,S[8],S[9],300,'EIN FEHLER',100,WHITE)+L(t,S[8]+0.4,S[9],378,'HAT EIN ENDE.',70,GREEN);
+ s+=L(t,S[9],S[10],300,'EINE NIE GEÖFFNETE TÜR',66,WHITE)+L(t,S[9]+0.9,S[10],378,'GEHT NIE ZU.',72,YEL);
+ s+=L(t,S[10],S[11],300,'DEIN KOPF FRAGT:',86,WHITE)+L(t,S[10]+0.6,S[11],378,'„WAS WÄRE, WENN?“',66,YEL);
+ s+=L(t,S[11],S[12],300,'GUTE NACHRICHT:',88,WHITE)+L(t,S[11]+0.6,S[12],378,'DU BIST NICHT 80.',68,GREEN);
+ s+=L(t,S[12],PAY,300,'WELCHE TÜR',100,WHITE)+L(t,S[12]+0.3,PAY,378,'STEHT BEI DIR DA?',68,YEL);
+ if(t>=PAY&&t<S[14]){const o=env(t,PAY,S[14],0.001,0.25),zz=1.5-0.5*eb((t-PAY)/0.35);s+=`<g opacity="${o}" transform="translate(540,300) scale(${zz})">${txt(0,0,'MACH SIE AUF.',96,GREEN,900,1,'middle',1)}</g>`+L(t,PAY+1.0,S[14],378,'EINEN SPALT. DIESE WOCHE.',54,WHITE);}
+ s+=L(t,S[14],S[15],300,'KLEIN ANFANGEN:',88,WHITE)+L(t,S[14]+0.4,S[15],378,'EIN SCHRITT REICHT.',62,GREEN);
+ s+=L(t,S[15],END,300,'DU KANNST NUR',90,WHITE)+L(t,S[15]+0.4,END,378,'GEWINNEN.',76,GREEN);
+ s+=cpill(t,S[7]+0.1,S[8]-0.05,'WELCHE TÜR SCHIEBST DU AUF?');
+ s+=SRC(t,S[1],END,'Gilovich & Medvec (1994), JPSP 67(3) · 60 + 30 Befragte','Davidai & Gilovich (2018) · Replik 2022: schwächer bestätigt');
+ s+=endCard(t,END,'SCHICK DAS','JEMANDEM, DER SEIT','JAHREN „IRGENDWANN“ SAGT.');
+ s+=brand();
+ document.getElementById('stage').innerHTML=s;
+ const fl=document.getElementById('flash');const g=env(t,PAY,PAY+0.7,0.001,0.6);fl.style.background=GREEN;fl.style.opacity=0.38*g;
+};
+render(0);
+</script></body></html>

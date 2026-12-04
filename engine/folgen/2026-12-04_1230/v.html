@@ -1,0 +1,162 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#000;font-family:Inter;color:#fff;overflow:hidden;position:relative}
+svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#flash{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920"></svg><div id="flash"></div>
+<script src="rig.js"></script><script src="poses.js"></script><script src="kit.js"></script><script src="h.js"></script><script src="k27.js"></script><script src="k29.js"></script><script src="timing.js"></script>
+<script>
+// „Welche Karte machst du eher voll?“ – Nunes & Drèze (2006), Journal of Consumer Research 32(4), 504–512
+window.DUR=61.0; const PAY=S[13], END=57.9; const HV=(location.hash||'#A').slice(1);
+const CY=620, AX=250, BX=800, SY=700;
+// ---------- Stempelkarte
+function stampCard(t,cx,cy,o){ // o: {n,pre,fill,title,col,glow,sc,label,badge,bar,barCol,landT}
+ const n=o.n,cols=n>8?5:4,w=n>8?400:360,h=300,r=n>8?30:34;let s=`<g transform="translate(${cx},${cy}) scale(${o.sc||1})" opacity="${o.op??1}">`;
+ if(o.glow)s+=`<rect x="${-w/2-14}" y="${-h/2-14}" width="${w+28}" height="${h+28}" rx="38" fill="none" stroke="${o.glow}" stroke-width="8" opacity=".55"/>`;
+ s+=`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="28" fill="#f2efe6"/><rect x="${-w/2}" y="${-h/2}" width="${w}" height="70" rx="28" fill="${o.col||BLUE}"/><rect x="${-w/2}" y="${-h/2+40}" width="${w}" height="30" fill="${o.col||BLUE}"/>`;
+ s+=txt(0,-h/2+48,o.title||'WASCHPASS',30,'#05070c',900,1,'middle',3);
+ const gx=(w-60)/cols, top=-h/2+115;
+ for(let i=0;i<n;i++){const c=i%cols,rw=Math.floor(i/cols);const x=-w/2+30+gx*(c+0.5),y=top+rw*95;
+  const st=i<(o.fill||0);let land=1;if(st&&o.landT&&o.landT[i]!=null){land=cl((t-o.landT[i])/0.18);}
+  s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#b9b4a6" stroke-width="4" stroke-dasharray="7 6"/>`;
+  if(st&&land>0){const k=1.7-0.7*land;const fc=(o.stampCol&&o.stampCol(i))||RED;s+=`<g transform="translate(${x},${y}) rotate(-14) scale(${k})" opacity="${cl(land*1.5)}"><circle r="${r-2}" fill="${fc}" opacity=".9"/>${txt(0,r*0.38,'✓',r*1.05,'#f2efe6',900)}</g>`;}
+ }
+ if(o.badge)s+=o.badge;
+ s+='</g>';
+ if(o.bar!=null){const bw=w*(o.sc||1),y=cy+h/2*(o.sc||1)+34;s+=`<rect x="${cx-bw/2}" y="${y}" width="${bw}" height="26" rx="13" fill="#1a2030"/><rect x="${cx-bw/2}" y="${y}" width="${bw*o.bar}" height="26" rx="13" fill="${o.barCol||GREEN}"/>`+txt(cx,y+70,o.barLabel||'',34,o.barCol||WHITE,900);}
+ return s;}
+function badge(t,a,x,y,s,bg,fg='#05070c',size=30){const q=eb(cl((t-a)/0.3));if(q<=0)return'';return `<g transform="translate(${x},${y}) scale(${q})">${tag(0,0,s,bg,fg,size)}</g>`}
+// ---------- Szene oben (Karten + Ben)
+function scene(t){let s='';
+ const solo=cl((t-S[10])/0.8); // A wird „DEIN ZIEL“
+ // Stempel-Zeitraffer bei S9
+ const tl=t>=S[9]&&t<S[10]?(t-S[9]):(t>=S[10]?99:0);
+ let fillB=2, fillA=0;
+ if(tl>0){fillB=2+Math.min(4,Math.floor(tl/0.55));fillA=Math.min(2,Math.floor(tl/1.1));}
+ const lB={};for(let i=2;i<6;i++)lB[i]=S[9]+(i-1)*0.55;const lA={0:S[9]+1.1,1:S[9]+2.2};
+ if(t<0.4){lB[1]=0.05;}
+ if(t<S[10]+0.4){
+  const fo=1-cl((t-S[10])/0.5);
+  // Karte A
+  const hlA=t<S[1]?(Math.floor(t/1.2)%2===0):false, hlB=t<S[1]?!hlA:false;
+  const showBar=t>=S[7]&&t<S[10];const qa=eo(cl((t-S[7]-0.2)/0.8));
+  s+=stampCard(t,AX,CY,{n:8,fill:t>=S[9]?fillA:0,landT:lA,title:'KARTE A',col:'#8a93a3',glow:hlA?YEL:null,op:fo,
+   badge:(t>=S[1]&&t<S[6])?badge(t,S[1]+0.15,0,170,'NOCH 8 WÄSCHEN',WHITE,'#05070c',26):'',
+   bar:showBar?0:null,barLabel:showBar?'0 % GESCHAFFT':'',barCol:'#8a93a3'});
+  s+=stampCard(t,BX,CY,{n:10,fill:t<S[9]?2:fillB,landT:lB,title:'KARTE B',col:YEL,glow:hlB?YEL:(t>=S[4]&&t<S[10]?GREEN:null),op:fo,stampCol:i=>i<2?RED:GREEN,
+   badge:(t>=S[1]&&t<S[6])?badge(t,S[1]+0.35,0,170,'NOCH 8 WÄSCHEN',WHITE,'#05070c',26):'',
+   bar:showBar?0.2*qa+(t>=S[9]?0.4*cl((t-S[9])/2.2):0):null,barLabel:showBar?(t>=S[9]?'SCHNELLER ZURÜCK':`${Math.round(20*qa)} % GESCHAFFT`):'',barCol:GREEN});
+  if(t>=S[6]&&t<S[7]){const q=eb(cl((t-S[6]-0.2)/0.3));s+=`<g opacity="${cl(q)}">`+tag(540,CY-40,'=',WHITE,'#05070c',60)+tag(540,CY+60,'GRATIS-WÄSCHE',GREEN,'#05070c',22)+'</g>';}
+ }
+ if(t>=S[10]){const k=eo(solo);const sc=1+0.35*k;let fill=0,lt={};const stCol=i=>GREEN;
+  if(t>=PAY){fill=2;lt={0:PAY,1:PAY+0.22};}
+  if(t>=S[15]){fill=2+Math.min(3,Math.floor((t-S[15])/0.8));for(let i=2;i<5;i++)lt[i]=S[15]+(i-1)*0.8;}
+  const shake=drumO(t,S[12]+0.3,PAY);
+  let badgeS='';
+  if(t>=PAY&&t<END){if(t<S[14])badgeS=badge(t,PAY+0.3,0,196,'20 % GESCHAFFT',GREEN,'#05070c',34);}
+  s+=`<g transform="translate(${shake},0)">`+stampCard(t,540,SY,{n:10,fill,landT:lt,title:'DEIN ZIEL',col:t>=PAY?GREEN:'#8a93a3',sc,stampCol:stCol,glow:t>=PAY?GREEN:null,op:cl(solo*2),badge:badgeS})+'</g>';
+  // leere Felder: „?“
+  // Stempel-Chips (S11–PAY)
+  if(t>=S[11]&&t<PAY+0.3){const chips=['SCHON GELERNT','SCHON VERSUCHT'];chips.forEach((c,i)=>{const q=eb(cl((t-S[11]-0.3-i*0.6)/0.35));let x=i?660:270,y=1090;
+    const fly=cl((t-PAY+0.25)/0.25);const tx=540+(-200+30+68*(i+0.5))*1.35, ty=SY+(-150+115)*1.35; x=x+(tx-x)*eio(fly);y=y+(ty-y)*eio(fly);
+    if(q>0)s+=`<g opacity="${1-cl((t-PAY)/0.3)}">`+`<g transform="translate(${x},${y+Math.sin(t*3+i)*6}) scale(${q*(1-0.6*fly)})"><circle r="44" fill="${GREEN}" opacity=".9"/>${txt(0,15,'✓',44,'#05070c',900)}</g>`+(fly<0.2?tag(x,y+84,c,'#0b0f16',GREEN,28,q):'')+'</g>';});}
+ }
+ return s;}
+function ben(t){let x=540,pose=P.stand,col=YEL,sc=0.5,flip=true;const y=980;
+ if(t<S[1]){pose=blend(P.stand,P.reach,0.5+0.5*Math.sin(t*2.2));flip=false;}
+ else if(t>=S[7]&&t<S[9]){const k=cl((t-S[8])/2);x=540+120*eio(k);const ph=Math.floor(t*4)%2;pose=k>0&&k<1?(ph?P.walkA:P.walkB):P.stand;flip=false;}
+ else if(t>=S[9]&&t<S[10]){x=525;pose=P.reach;flip=false;}
+ if(t>=S[10]){x=170;sc=0.62;flip=false;pose=t<PAY?Object.assign({},P.stand,{headTilt:-30,torso:-6}):P.cheer;}
+ if(t>=S[15]){const k=cl((t-S[15])/3);x=170+40*k;pose=Math.floor(t*4)%2?P.walkA:P.walkB;}
+ if(t>=END)return'';
+ if(t>=S[10]&&t<S[10]+0.6)return'';
+ let s=benAt(x,y,pose,sc,col,0,1,flip);
+ return s;}
+// ---------- Panels unten (zentriert x 465, max. 800)
+function panel(t,a,b,h=440){const o=env(t,a,b,0.25,0.25);return o>0?`<rect x="65" y="975" width="800" height="${h}" rx="30" fill="#05070c" opacity="${0.94*o}" stroke="#2a3444" stroke-width="${4*o}"/>`:''}
+function testPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ // Waschanlage-Icon + Zähler
+ const q=cl((t-a)/2.2);const n=Math.round(300*eo(q));
+ s+=`<g transform="translate(250,1180)"><rect x="-120" y="-110" width="240" height="190" rx="18" fill="none" stroke="${BLUE}" stroke-width="8"/><path d="M-120,-60 L120,-60" stroke="${BLUE}" stroke-width="6"/>`;
+ for(let k=0;k<5;k++)s+=`<line x1="${-90+k*45}" y1="-50" x2="${-90+k*45+Math.sin(t*8+k)*8}" y2="20" stroke="${BLUE}" stroke-width="10" stroke-linecap="round" opacity=".7"/>`;
+ const cx=-200+((t-a)*160)%420;s+=`<g transform="translate(${cx},50)"><rect x="-60" y="-28" width="120" height="40" rx="12" fill="${WHITE}"/><rect x="-36" y="-50" width="70" height="28" rx="8" fill="${WHITE}"/><circle cx="-34" cy="14" r="14" fill="#05070c" stroke="${WHITE}" stroke-width="5"/><circle cx="34" cy="14" r="14" fill="#05070c" stroke="${WHITE}" stroke-width="5"/></g></g>`;
+ s+=txt(640,1150,fmt(n),110,WHITE,900)+txt(640,1215,'KARTEN VERTEILT',34,'#cfd6e6',900)+txt(640,1290,'Hälfte A · Hälfte B',28,'#8a93a3',800);
+ return s+'</g>';}
+function dots(t,x0,y0,nOn,col,a,label,lc){let s='';const q=cl((t-a)/1.2);const on=Math.round(nOn*eo(q));
+ for(let i=0;i<100;i++){const c=i%10,r=Math.floor(i/10);s+=`<circle cx="${x0+c*32}" cy="${y0+r*26}" r="10" fill="${i<on?col:'#2a3444'}"/>`;}
+ s+=txt(x0+144,y0+290,label,40,lc,900);s+=txt(x0+144,y0-38,String(on),0,lc,900);return s;}
+function resultPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ s+=txt(260,1040,'KARTE A',32,'#cfd6e6',900)+txt(670,1040,'KARTE B',32,YEL,900);
+ s+=dots(t,116,1080,19,RED,S[3]+0.2,'19 VON 100',RED);
+ if(t>=S[4])s+=dots(t,526,1080,34,GREEN,S[4]+0.2,'34 VON 100',GREEN);
+ if(t>=S[4]+1.6)s+=stampT(t,S[4]+1.6,b,'FAST DOPPELT',GREEN,465,1235,50,-6,1.4);
+ s+=txt(465,1405,'bis zur Gratis-Wäsche gekommen',24,'#8a93a3',700);
+ return s+'</g>';}
+function samePanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ [['WEG','8 WÄSCHEN','8 WÄSCHEN'],['BELOHNUNG','1× GRATIS','1× GRATIS']].forEach(([l,va,vb],i)=>{const q=eb(cl((t-a-0.2-i*0.5)/0.35));const y=1090+i*150;
+  s+=`<g opacity="${cl(q)}">`+txt(465,y-20,l,28,'#8a93a3',900)+tag(265,y+40,va,'#1a2030',WHITE,34)+txt(465,y+52,'=',56,GREEN,900)+tag(665,y+40,vb,'#1a2030',WHITE,34)+'</g>';});
+ return s+'</g>';}
+function tipPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+tag(465,1040,'TIPP · HEUTE AUFSCHREIBEN',YEL,'#05070c',30);
+ ['3× TRAINIERT','1 KAPITEL GELERNT','ERSTEN SCHRITT GEMACHT'].forEach((l,i)=>{const q=eb(cl((t-a-0.3-i*0.4)/0.3));const y=1140+i*92;
+  s+=`<g opacity="${cl(q)}" transform="translate(${-40*(1-q)},0)"><circle cx="150" cy="${y}" r="30" fill="${GREEN}"/>`+txt(150,y+13,'✓',36,'#05070c',900)+txt(205,y+14,l,40,WHITE,900,1,'start')+'</g>';});
+ s+=txt(465,1405,'Beispiele',24,'#8a93a3',700);
+ return s+'</g>';}
+function ringPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ const ringD=(cx,cy,v,col,lab,sub)=>{const R=105,C=2*Math.PI*R;return `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#1a2030" stroke-width="30"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${col}" stroke-width="30" stroke-dasharray="${C*v} ${C}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="round"/>`+(t<S[9]?txt(cx,cy+20,Math.round(v*100)+' %',64,WHITE,900):'')+txt(cx,cy+165,lab,30,col,900)+txt(cx,cy+205,sub,24,'#cfd6e6',800)};
+ const q=eo(cl((t-a-0.2)/0.8));let vA=0,vB=0.2*q;
+ if(t>=S[9]){const k=eo(cl((t-S[9])/2.4));vA=0.25*k;vB=0.2+0.4*k;}
+ const pul=t>=S[8]&&t<S[9]?1+0.05*Math.sin((t-S[8])*9):1;
+ s+=ringD(265,1140,vA,'#8a93a3','KARTE A','noch nicht begonnen');
+ s+=`<g transform="translate(665,1140) scale(${pul}) translate(-665,-1140)">`+ringD(665,1140,vB,GREEN,'KARTE B',t>=S[9]?'schneller fertig':'schon unterwegs')+'</g>';
+ if(t>=S[9])s+=txt(465,1400,'Tempo schematisch',22,'#8a93a3',700);
+ return s+'</g>';}
+// ---------- SFX
+window.SFXC=()=>{const c=[[0,'whoosh'],[0.05,'boom']];for(let k=1;k<5;k++)c.push([k*1.2,'tick']);
+ c.push([S[1],'whoosh'],[S[1]+0.15,'pop'],[S[1]+0.35,'pop'],[S[2],'whoosh']);for(let k=0;k<8;k++)c.push([S[2]+k*0.27,'tick']);
+ c.push([S[3],'whoosh']);for(let k=0;k<6;k++)c.push([S[3]+0.2+k*0.2,'tick']);c.push([S[4],'whoosh']);for(let k=0;k<6;k++)c.push([S[4]+0.2+k*0.2,'tick']);c.push([S[4]+1.6,'boom'],[S[4]+1.65,'ding']);
+ c.push([S[5],'whoosh'],[S[5]+0.3,'pop'],[S[6],'whoosh'],[S[6]+0.2,'pop'],[S[6]+0.7,'pop'],[S[7],'whoosh'],[S[7]+0.3,'pop'],[S[8],'whoosh'],[S[9],'whoosh']);
+ for(let i=2;i<6;i++)c.push([S[9]+(i-1)*0.55,'pop']);c.push([S[9]+1.1,'pop'],[S[9]+2.2,'pop']);
+ c.push([S[10],'whoosh'],[S[10]+1,'buzz'],[S[11],'whoosh'],[S[11]+0.3,'pop'],[S[11]+0.9,'pop'],[S[12],'whoosh']);for(let k=0;k<10;k++)c.push([S[12]+0.3+k*((PAY-S[12]-0.4)/10),'tick']);
+ c.push([PAY,'boom'],[PAY+0.05,'ding'],[PAY+0.22,'pop'],[PAY+0.3,'pop'],[S[14],'whoosh']);for(let i=0;i<3;i++)c.push([S[14]+0.3+i*0.4,'pop']);
+ c.push([S[15],'whoosh']);for(let i=2;i<5;i++)c.push([S[15]+(i-1)*0.8,'pop']);c.push([END,'whoosh'],[END+0.2,'pop'],[END+0.8,'ding']);return c;};
+// ---------- Render
+window.render=function(t){let s=bg(t<0.6?0.3*(1-t/0.6)+0.1:(t>=S[10]&&t<PAY?0.25:0),t>=PAY&&t<END?0.5:0);
+ s+=head();
+ const z=(HV==='B'&&t<S[1])?`translate(${BX},${CY}) scale(1.18) translate(${-BX},${-CY})`:'';
+ s+=`<g transform="${z}">`+scene(t)+ben(t)+'</g>';
+ // Optionskarten Frame 0
+ const co=env(t,-1,S[2],0.001,0.3);let cm={};if(t<S[1])cm={hl:Math.floor(t/1.2)%2};else cm={};
+ if(HV!=='C'||t>1)s+=cards2g(t,1170,[['8 LEER','0 VON 8 GESTEMPELT'],['10 FELDER','2 SCHON DRIN']],co,cm);
+ s+=panel(t,S[2],S[3])+testPanel(t,S[2],S[3]);
+ s+=panel(t,S[3],S[5])+resultPanel(t,S[3],S[5]);
+ s+=shareTag(t,S[5]+0.05,S[6],'SCHICK DAS JEMANDEM,','DER JEDES MAL BEI NULL ANFÄNGT.',1190);
+ s+=panel(t,S[6],S[7])+samePanel(t,S[6],S[7]);
+ s+=panel(t,S[7],S[10],460)+ringPanel(t,S[7],S[10]);
+ s+=panel(t,S[14],END)+tipPanel(t,S[14],END);
+ // Überschriften
+ s+=LH(t,-1,S[1],300,'WELCHE KARTE',90,WHITE)+LH(t,-1,S[1],378,'MACHST DU EHER VOLL?',62,YEL);
+ s+=L(t,S[1],S[2],300,'BEI BEIDEN FEHLEN:',80,WHITE)+L(t,S[1]+0.3,S[2],378,'GENAU 8 WÄSCHEN.',62,YEL);
+ s+=L(t,S[2],S[3],300,'DER TEST:',100,WHITE)+L(t,S[2]+0.4,S[3],378,'ECHTE AUTOWASCHANLAGE.',56,YEL);
+ s+=L(t,S[3],S[4],300,'KARTE A:',100,WHITE)+L(t,S[3]+0.4,S[4],378,'19 VON 100 FERTIG.',62,RED);
+ s+=L(t,S[4],S[5],300,'KARTE B:',100,YEL)+L(t,S[4]+0.4,S[5],378,'34 VON 100 FERTIG.',62,GREEN);
+ s+=L(t,S[5],S[6],300,'KENNST DU WEN,',86,WHITE)+L(t,S[5]+0.3,S[6],378,'DER IMMER BEI NULL ANFÄNGT?',50,YEL);
+ s+=L(t,S[6],S[7],300,'GLEICHER WEG.',92,WHITE)+L(t,S[6]+0.8,S[7],378,'GLEICHE BELOHNUNG.',62,WHITE);
+ s+=L(t,S[7],S[8],300,'ABER KARTE B SAGT:',80,WHITE)+L(t,S[7]+0.4,S[8],378,'DU HAST SCHON ANGEFANGEN.',52,YEL);
+ s+=L(t,S[8],S[9],300,'ANGEFANGEN =',96,WHITE)+L(t,S[8]+0.4,S[9],378,'WILL FERTIG WERDEN.',62,GREEN);
+ s+=L(t,S[9],S[10],300,'KARTE B:',100,YEL)+L(t,S[9]+0.4,S[10],378,'SOGAR SCHNELLER ZURÜCK.',54,GREEN);
+ s+=L(t,S[10],S[11],300,'UND JETZT DU:',96,WHITE)+L(t,S[10]+1.2,S[11],378,'JEDES ZIEL = KARTE A.',58,RED);
+ s+=L(t,S[11],S[12],300,'DU HAST LÄNGST STEMPEL.',70,GREEN)+L(t,S[11]+1.4,S[12],378,'NUR NICHT EINGETRAGEN.',56,WHITE);
+ s+=L(t,S[12],PAY,300,'WAS PASSIERT,',96,WHITE)+L(t,S[12]+0.3,PAY,378,'WENN DU SIE EINTRÄGST?',56,YEL);
+ if(t>=PAY&&t<S[14]){const o=env(t,PAY,S[14],0.001,0.25),zz=1.5-0.5*eb((t-PAY)/0.35);s+=`<g opacity="${o}" transform="translate(540,300) scale(${zz})">${txt(0,0,'NICHT BEI NULL.',92,GREEN,900,1,'middle',1)}</g>`+L(t,PAY+1.2,S[14],378,'SONDERN BEI 20 %.',66,WHITE);}
+ s+=L(t,S[14],S[15],300,'HEUTE:',100,YEL)+L(t,S[14]+0.3,S[15],378,'AUFSCHREIBEN, WAS SCHON DA IST.',44,WHITE);
+ s+=L(t,S[15],END,300,'NICHT VON VORNE.',90,WHITE)+L(t,S[15]+1.2,END,378,'DU MACHST WEITER.',66,GREEN);
+ s+=cpill(t,S[10]+0.6,S[11]-0.1,'WIE VIELE STEMPEL HAST DU SCHON?');
+ s+=SRC(t,S[2],END,'Nunes & Drèze (2006), J. Consumer Research 32(4)','300 Waschpässe · 19 % vs. 34 % eingelöst');
+ s+=endCard(t,END,'SCHICK DAS','JEMANDEM, DER IMMER','BEI NULL ANFÄNGT.');
+ s+=brand();
+ document.getElementById('stage').innerHTML=s;
+ const fl=document.getElementById('flash');const g=env(t,PAY,PAY+0.7,0.001,0.6);fl.style.background=GREEN;fl.style.opacity=0.38*g;
+};
+render(0);
+</script></body></html>

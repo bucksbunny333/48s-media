@@ -1,0 +1,158 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#000;font-family:Inter;color:#fff;overflow:hidden;position:relative}
+svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#flash{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920"></svg><div id="flash"></div>
+<script src="rig.js"></script><script src="poses.js"></script><script src="kit.js"></script><script src="h.js"></script><script src="k27.js"></script><script src="k29.js"></script><script src="timing.js"></script>
+<script>
+// „Was isst du nächste Woche?“ – Read & van Leeuwen (1998), Organizational Behavior and Human Decision Processes 76(2), 189–205
+window.DUR=61.0; const PAY=S[12], END=58.75; const HV=(location.hash||'#A').slice(1);
+const FL=930, BROWN='#8b5a2b';
+function cardsW(t,y,items,o=1,mode={}){if(o<=0)return'';const w=385,g=30,x0=465-(2*w+g)/2;let s=`<g opacity="${o}">`;
+ items.forEach((v,i)=>{const x=x0+i*(w+g);const hl=mode.hl===i,win=mode.win===i,dim=mode.win!=null&&!win;const col=win?GREEN:(hl?YEL:'#2a3444');const sz=Math.min(62,Math.floor(300/(v[0].length*0.64)));
+  s+=`<g transform="translate(${x+w/2},${y}) scale(${hl?1.04:1})" opacity="${dim?0.35:1}"><rect x="${-w/2}" y="-95" width="${w}" height="190" rx="26" fill="${win?'#0f2a17':'#0b0f16'}" stroke="${col}" stroke-width="${hl||win?9:5}"/><circle cx="${-w/2+46}" cy="-50" r="28" fill="${col}"/>`+txt(-w/2+46,-39,'AB'[i],32,(hl||win)?'#05070c':WHITE,900)+txt(20,24,v[0],sz,WHITE,900)+txt(0,72,v[1],26,'#cfd6e6',900)+(win?txt(w/2-34,-50,'✓',50,GREEN,900):'')+'</g>';});
+ return s+'</g>';}
+function apple(x,y,r,o=1,grey=false){if(o<=0)return'';const c=grey?'#5c6b85':'#e5484d';return `<g opacity="${o}" transform="translate(${x},${y})"><circle cx="${-r*0.35}" cy="0" r="${r*0.75}" fill="${c}"/><circle cx="${r*0.35}" cy="0" r="${r*0.75}" fill="${c}"/><circle cx="0" cy="${r*0.15}" r="${r*0.75}" fill="${c}"/><path d="M0,${-r*0.6} L${r*0.1},${-r*1.05}" stroke="#6b4f3a" stroke-width="${r*0.12}" stroke-linecap="round"/><path d="M${r*0.1},${-r*0.9} q${r*0.5},${-r*0.35} ${r*0.65},${r*0.05} q${-r*0.4},${r*0.25} ${-r*0.65},${-r*0.05}Z" fill="${grey?'#2a3444':GREEN}"/></g>`}
+function choco(x,y,s,o=1,rot=0){if(o<=0)return'';return `<g opacity="${o}" transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><rect x="-70" y="-30" width="140" height="60" rx="10" fill="${BROWN}"/><rect x="-40" y="-30" width="80" height="60" fill="${ORANGE}"/>${txt(0,10,'SCHOKO',22,'#05070c',900)}<path d="M-70,-30 l-14,8 l0,44 l14,8Z M70,-30 l14,8 l0,44 l-14,8Z" fill="#cfd6e6"/></g>`}
+function cal(x,y,lab,sub,col=WHITE,o=1,sc=1){if(o<=0)return'';return `<g opacity="${o}" transform="translate(${x},${y}) scale(${sc})"><rect x="-80" y="-70" width="160" height="150" rx="16" fill="#f2efe6"/><rect x="-80" y="-70" width="160" height="44" rx="16" fill="${col===WHITE?RED:col}"/><rect x="-80" y="-44" width="160" height="18" fill="${col===WHITE?RED:col}"/>`+txt(0,-38,sub,22,WHITE,900)+txt(0,48,lab,lab.length>3?40:64,'#05070c',900)+'</g>'}
+function trolley(x,o=1){if(o<=0)return'';const y=FL;return `<g opacity="${o}"><rect x="${x-120}" y="${y-150}" width="240" height="20" rx="6" fill="#8a93a3"/><rect x="${x-120}" y="${y-60}" width="240" height="14" rx="6" fill="#8a93a3"/><line x1="${x-110}" y1="${y-150}" x2="${x-110}" y2="${y-30}" stroke="#8a93a3" stroke-width="10"/><line x1="${x+110}" y1="${y-150}" x2="${x+110}" y2="${y-30}" stroke="#8a93a3" stroke-width="10"/><line x1="${x+110}" y1="${y-150}" x2="${x+150}" y2="${y-200}" stroke="#8a93a3" stroke-width="10" stroke-linecap="round"/><circle cx="${x-90}" cy="${y-16}" r="16" fill="#2a3444"/><circle cx="${x+90}" cy="${y-16}" r="16" fill="#2a3444"/>`+apple(x-60,y-186,30)+choco(x+50,y-180,0.6)+tag(x,y-252,'SNACK-WAGEN',WHITE,'#05070c',20)+'</g>'}
+// ---------- Szene
+function scene(t){let s=`<rect x="0" y="${FL}" width="1080" height="6" fill="#2a3444"/>`;
+ if(t>=END)return s;
+ const two=t>=S[7]; // Plan-Ich vs. Jetzt-Ich
+ if(!two){
+  // Kalender
+  let calLab='MO',calSub='HEUTE';if(t>=S[2]-0.5){calSub='NÄCHSTE WOCHE';calLab='MO';}
+  if(t>=S[3]){const k=cl((t-S[3])/1.6);calLab=k<1?['MO','DI','MI','DO','FR','SA','SO','MO'][Math.floor(k*7.99)]:'MO';calSub=k<1?'…':'+7 TAGE';}
+  s+=cal(170,560,calLab,calSub,WHITE,1,1+(t>=S[3]&&t<S[3]+1.6?0.04*Math.sin(t*30):0));
+  // Ben + Snacks
+  const bx=520;let pose=P.stand;let flip=false;
+  const bob=Math.sin(t*2.2)*10;
+  if(t<S[3]){pose=Object.assign({},P.stand,{lua:-60,lla:-40,rua:60,rla:40});
+   const tilt=t<S[1]?Math.sin(t*1.3)*0.5:0;s+=benAt(bx,FL,pose,0.6,YEL,0,1,flip);
+   const aPick=t>=S[2]?1:0;
+   s+=apple(bx-170,640+bob,46*(1+0.25*aPick))+choco(bx+170,640-bob,0.9*(1-0.25*aPick),1-0.5*aPick);
+   if(t>=S[2]){const o=env(t,S[2]+0.4,S[3],0.2,0.3);s+=bubble(600,500,'NÄCHSTE WOCHE: VERNÜNFTIG!',WHITE,o,0.78);}
+  }else{
+   const tx=1100-320*eo(cl((t-S[3])/1.2));s+=trolley(tx);
+   const grab=cl((t-S[4])/0.6);pose=t>=S[4]?blend(P.stand,P.reach,grab):P.stand;flip=false;
+   s+=benAt(bx,FL,pose,0.6,YEL,0,1,flip);
+   if(t<S[4])s+=apple(bx-170,640+bob,58);
+   else{s+=apple(bx-170-60*grab,640+80*grab,58,1-0.6*grab,true);s+=choco(bx+80,620,0.9*(0.6+0.4*grab),grab,-10);}
+   if(t>=S[4]+0.5&&t<S[6]){const o=env(t,S[4]+0.5,S[6],0.2,0.3);s+=bubble(bx,500,'…DOCH LIEBER SCHOKO.',ORANGE,o,0.78);}
+  }
+ }else{
+  // zwei Bens: Plan-Ich (links) und Jetzt-Ich (rechts)
+  const px=260,jx=780;const pay=t>=PAY;
+  const pO=1, jO=t>=S[8]?eo(cl((t-S[8])/0.5)):0.25;
+  let pp=P.stand, jp=t>=S[8]?Object.assign({},P.stand,{torso:-14,headTilt:-20,lua:-30,lla:-60,rua:-20,rla:-70}):P.stand;
+  if(t>=S[11]&&t<PAY)pp=P.reach;
+  if(pay){pp=P.cheer;jp=P.cheer;}
+  s+=benAt(px,FL,pp,0.6,YEL,0,1,false)+benAt(jx,FL,jp,0.6,pay?GREEN:ORANGE,0,jO,true);
+  s+=tag(px,FL-345,'PLAN-ICH',YEL,'#05070c',24)+tag(jx,FL-345,'JETZT-ICH',pay?GREEN:ORANGE,'#05070c',24,Math.max(0.4,jO));
+  // Eigenschaften
+  if(t<S[10]){['SATT','AUSGESCHLAFEN','DISZIPLINIERT'].forEach((l,i)=>{const q=eb(cl((t-S[7]-1.4-i*0.8)/0.3));if(q>0)s+=`<g transform="translate(${px},${470+i*56}) scale(${q})">${tag(0,0,l,'#0f2a17',GREEN,24)}</g>`;});
+   if(t>=S[8])['HUNGRIG','MÜDE','JETZT!'].forEach((l,i)=>{const q=eb(cl((t-S[8]-1.0-i*0.7)/0.3));if(q>0)s+=`<g transform="translate(${jx},${470+i*56}) scale(${q})">${tag(0,0,l,'#3a0f12',RED,24)}</g>`;});
+   if(t>=S[8]){const o=cl((t-S[8]-0.6)/0.3);for(let k=0;k<3;k++)s+=`<path d="M${jx+40+k*14},${FL-190} q8,-10 0,-20 q-8,-10 0,-20" stroke="${ORANGE}" stroke-width="4" fill="none" opacity="${o*(0.5+0.5*Math.sin(t*8+k))}"/>`;}
+  }
+  // Seil zwischen beiden (S9)
+  if(t>=S[9]&&t<S[11]){const k=Math.sin((t-S[9])*3)*20+40*eo(cl((t-S[9])/1.5));s+=`<line x1="${px+60}" y1="${FL-210}" x2="${jx-60}" y2="${FL-210}" stroke="#cfd6e6" stroke-width="8"/><rect x="${520+k-8}" y="${FL-230}" width="16" height="40" fill="${RED}"/>`;}
+  // Brotdose mit Schloss (Kipppunkt)
+  if(t>=S[11]){const k=t>=PAY?eio(cl((t-PAY)/0.9)):0;const bx=px+90+(jx-px-180)*k;const by=FL-150;
+   s+=`<g transform="translate(${bx},${by})"><rect x="-70" y="-40" width="140" height="80" rx="14" fill="${t>=PAY?GREEN:'#2a3444'}"/>`+apple(0,-6,22)+`<path d="M-14,-40 v-16 a14,14 0 0 1 28,0 v16" stroke="${YEL}" stroke-width="7" fill="none"/><rect x="-18" y="-46" width="36" height="26" rx="5" fill="${YEL}"/></g>`;}
+ }
+ return s;}
+// ---------- Panels
+function panel(t,a,b,h=440){const o=env(t,a,b,0.25,0.25);return o>0?`<rect x="65" y="975" width="800" height="${h}" rx="30" fill="#05070c" opacity="${0.94*o}" stroke="#2a3444" stroke-width="${4*o}"/>`:''}
+// 200 Leute: 99 Obst (Plan), davon 70 kippen; von 101 Süß kippen 5
+const ORD=[...Array(99).keys()].sort((a,b)=>((a*37)%99)-((b*37)%99));const FLIP=new Set(ORD.slice(0,70));
+const ORD2=[...Array(101).keys()].map(i=>i+99).sort((a,b)=>((a*53)%101)-((b*53)%101));const FLIP2=new Set(ORD2.slice(0,5));
+function people(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ const showPlan=t>=S[2];
+ for(let i=0;i<200;i++){const c=i%20,r=Math.floor(i/20);const x=118+c*37,y=1070+r*27;const q=cl((t-a-0.1-i*0.006)/0.2);if(q<=0)continue;
+  let col='#5c6b85';
+  if(showPlan){const k=cl((t-S[2]-0.3-c*0.03)/0.3);col=k>0.5?(i<99?GREEN:BROWN):col;}
+  if(t>=S[4]&&FLIP.has(i)){const idx=ORD.indexOf(i);if(t>=S[4]+0.3+idx*0.025)col=BROWN;}
+  if(t>=S[5]&&FLIP2.has(i)){const idx=ORD2.indexOf(i);if(t>=S[5]+0.3+idx*0.25)col=GREEN;}
+  const hl=(t>=S[4]&&FLIP.has(i)&&t<S[5])||(t>=S[5]&&FLIP2.has(i));
+  s+=`<circle cx="${x}" cy="${y}" r="${hl?12:10}" fill="${col}" ${hl?`stroke="${WHITE}" stroke-width="3"`:''}/>`;}
+ let lab='200 Büroangestellte · Amsterdam';let lc='#cfd6e6';
+ if(t>=S[2]){lab='GEPLANT: 99 OBST · 101 SÜSSES';lc=WHITE;}
+ if(t>=S[3])lab='EINE WOCHE SPÄTER: NOCHMAL WÄHLEN';
+ if(t>=S[4]){lab='70 VON 99 GREIFEN UM →  SÜSSES';lc=ORANGE;}
+ if(t>=S[5]){lab='UMGEKEHRT: NUR 5 VON 101';lc=GREEN;}
+ s+=txt(465,1385,lab,lab.length>28?30:34,lc,900);
+ if(t>=S[4]+2.2&&t<S[5])s+=stampT(t,S[4]+2.2,S[5],'7 VON 10',ORANGE,465,1220,90,-8,1.5);
+ return s+'</g>';}
+function planPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1045,'OBST – VON 200 LEUTEN',32,'#cfd6e6',900);
+ const q1=eo(cl((t-a-0.3)/0.9)),q2=t>=S[8]?eo(cl((t-S[8]-0.3)/0.9)):0;
+ [['GEPLANT (NÄCHSTE WOCHE)',99,GREEN,q1],['GEGESSEN (AM TAG SELBST)',34,ORANGE,q2]].forEach(([l,v,c,q],i)=>{const y=1095+i*135;if(i&&q<=0)return;
+  s+=txt(95,y+30,l,30,WHITE,900,1,'start')+`<rect x="95" y="${y+48}" width="640" height="54" rx="12" fill="#1a2030"/><rect x="95" y="${y+48}" width="${640*v/200*q}" height="54" rx="12" fill="${c}"/>`+txt(95+640*v/200*q+14,y+88,String(Math.round(v*q)),38,WHITE,900,1,'start');});
+ s+=txt(465,1395,'„gegessen“ = Wahl am Tag · berechnet aus Tab. 1',22,'#8a93a3',700);
+ return s+'</g>';}
+function scorePanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ s+=txt(465,1050,'WER GEWINNT AM TAG SELBST?',32,'#cfd6e6',900);
+ const k=eo(cl((t-a-0.3)/1.2));s+=txt(250,1190,String(Math.round(3*k)),130,YEL,900)+txt(465,1180,':',100,WHITE,900)+txt(680,1190,String(Math.round(7*k)),130,ORANGE,900);
+ s+=txt(250,1250,'PLAN-ICH',30,YEL,900)+txt(680,1250,'JETZT-ICH',30,ORANGE,900)+txt(465,1340,'von 10 Leuten, die Obst geplant hatten',26,'#8a93a3',800);
+ return s+'</g>';}
+function tipPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+tag(465,1040,'TIPP · VORHER FESTMACHEN',YEL,'#05070c',30);
+ ['APFEL EINPACKEN','LAUFSCHUHE VOR DIE TÜR','LERNZEIT IN DEN KALENDER'].forEach((l,i)=>{const q=eb(cl((t-a-0.2-i*1.3)/0.3));const y=1140+i*92;
+  s+=`<g opacity="${cl(q)}" transform="translate(${-40*(1-q)},0)"><circle cx="150" cy="${y}" r="30" fill="${GREEN}"/>`+txt(150,y+13,'✓',36,'#05070c',900)+txt(205,y+14,l,40,WHITE,900,1,'start')+'</g>';});
+ s+=txt(465,1405,'abgeleitet aus der Studie',24,'#8a93a3',700);
+ return s+'</g>';}
+function crossCards(t){let s='';
+  // Plan-Karten werden durchgestrichen (S10)
+  if(t>=S[10]&&t<S[11]+0.3){['SNACK','SPORT AB MONTAG','LERNEN AB MORGEN'].forEach((l,i)=>{const q=eb(cl((t-S[10]-0.2-i*1.4)/0.3));const xq=cl((t-S[10]-0.9-i*1.4)/0.25);const o=1-cl((t-S[11])/0.3);
+    if(q>0)s+=`<g opacity="${o}" transform="translate(465,${1090+i*110}) scale(${q})">${tag(0,0,l,'#1a2030',WHITE,40)}${xq>0?`<line x1="${-230*xq}" y1="-8" x2="${230*xq}" y2="-8" stroke="${RED}" stroke-width="10"/>`:''}</g>`;});}
+ return s;}
+// ---------- SFX
+window.SFXC=()=>{const c=[[0,'whoosh'],[0.05,'boom']];for(let k=1;k<4;k++)c.push([k*1.2,'tick']);
+ c.push([S[1],'whoosh']);for(let i=0;i<10;i++)c.push([S[1]+0.1+i*0.12,'tick']);
+ c.push([S[2],'whoosh']);for(let i=0;i<8;i++)c.push([S[2]+0.3+i*0.07,'tick']);c.push([S[2]+0.4,'pop']);
+ c.push([S[3],'whoosh']);for(let i=0;i<7;i++)c.push([S[3]+i*0.23,'tick']);c.push([S[3]+1.7,'ding']);
+ c.push([S[4],'whoosh'],[S[4]+0.3,'buzz']);for(let i=0;i<8;i++)c.push([S[4]+0.35+i*0.22,'tick']);c.push([S[4]+2.2,'boom']);
+ c.push([S[5],'whoosh']);for(let i=0;i<5;i++)c.push([S[5]+0.3+i*0.25,'pop']);c.push([S[6],'whoosh'],[S[6]+0.3,'pop'],[S[7],'whoosh']);
+ for(let i=0;i<3;i++)c.push([S[7]+1.4+i*0.8,'pop']);c.push([S[8],'whoosh']);for(let i=0;i<3;i++)c.push([S[8]+1.0+i*0.7,'buzz']);
+ c.push([S[9],'whoosh'],[S[9]+0.3,'tick'],[S[9]+0.9,'tick'],[S[9]+1.5,'boom'],[S[10],'whoosh']);for(let i=0;i<3;i++)c.push([S[10]+0.2+i*1.4,'pop'],[S[10]+0.9+i*1.4,'buzz']);
+ c.push([S[11],'whoosh']);for(let k=0;k<10;k++)c.push([S[11]+0.3+k*((PAY-S[11]-0.4)/10),'tick']);
+ c.push([PAY,'boom'],[PAY+0.05,'ding'],[S[13],'whoosh']);for(let i=0;i<3;i++)c.push([S[13]+0.2+i*1.3,'pop']);
+ c.push([S[14],'whoosh'],[S[14]+0.3,'ding'],[END,'whoosh'],[END+0.2,'pop'],[END+0.8,'ding']);return c;};
+// ---------- Render
+window.render=function(t){let s=bg(t<0.6?0.3*(1-t/0.6)+0.1:(t>=S[8]&&t<PAY?0.22:0),t>=PAY&&t<END?0.5:0);
+ s+=head();
+ const z=(HV==='B'&&t<S[1])?`translate(520,640) scale(1.25) translate(-520,-640)`:'';
+ s+=`<g transform="${z}">`+scene(t)+'</g>';
+ const co=env(t,-1,S[1]+0.2,0.001,0.3);let cm={};if(t<S[1])cm={hl:Math.floor(t/1.2)%2};
+ if(HV!=='C'||t>1)s+=cardsW(t,1170,[['APFEL','DER GESUNDE'],['SCHOKORIEGEL','DER SÜSSE']],co,cm);
+ s+=panel(t,S[1],S[6])+people(t,S[1],S[6]);
+ s+=shareTag(t,S[6]+0.05,S[7],'SCHICK DAS JEMANDEM,','DER IMMER SAGT: AB MONTAG.',1190);
+ s+=panel(t,S[7],S[9])+planPanel(t,S[7],S[9]);
+ s+=panel(t,S[9],S[10])+scorePanel(t,S[9],S[10]);
+ s+=panel(t,S[10],S[11]+0.3)+crossCards(t);
+ s+=panel(t,S[13],END)+tipPanel(t,S[13],END);
+ s+=LH(t,-1,S[1],300,'WAS ISST DU',96,WHITE)+LH(t,-1,S[1],378,'NÄCHSTE WOCHE?',70,YEL);
+ s+=L(t,S[1],S[2],300,'DER TEST:',100,WHITE)+L(t,S[1]+0.4,S[2],378,'200 LEUTE IN BÜROS.',62,YEL);
+ s+=L(t,S[2],S[3],300,'FAST DIE HÄLFTE:',84,WHITE)+L(t,S[2]+0.4,S[3],378,'OBST. KLAR.',70,GREEN);
+ s+=L(t,S[3],S[4],300,'7 TAGE SPÄTER:',90,WHITE)+L(t,S[3]+0.5,S[4],378,'DER SNACK-WAGEN KOMMT.',54,YEL);
+ s+=L(t,S[4],S[5],300,'7 VON 10',110,ORANGE)+L(t,S[4]+0.4,S[5],378,'GREIFEN UM: SCHOKORIEGEL.',52,WHITE);
+ s+=L(t,S[5],S[6],300,'ANDERSRUM?',100,WHITE)+L(t,S[5]+0.4,S[6],378,'NUR 5 VON 100.',68,GREEN);
+ s+=L(t,S[6],S[7],300,'KENNST DU WEN,',86,WHITE)+L(t,S[6]+0.3,S[7],378,'DER IMMER „AB MONTAG“ SAGT?',48,YEL);
+ s+=L(t,S[7],S[8],300,'DU PLANST FÜR',96,WHITE)+L(t,S[7]+0.5,S[8],378,'EINEN ANDEREN MENSCHEN.',54,YEL);
+ s+=L(t,S[8],S[9],300,'AM TAG SELBST:',92,WHITE)+L(t,S[8]+0.6,S[9],378,'HUNGRIG. JETZT.',68,ORANGE);
+ s+=L(t,S[9],S[10],300,'DAS JETZT-ICH',96,ORANGE)+L(t,S[9]+0.4,S[10],378,'GEWINNT MEISTENS.',66,WHITE);
+ s+=L(t,S[10],S[11],300,'NICHT NUR BEI',96,WHITE)+L(t,S[10]+0.6,S[11],378,'SCHOKOLADE.',72,ORANGE);
+ s+=L(t,S[11],PAY,300,'WIE BRINGST DU',92,WHITE)+L(t,S[11]+0.3,PAY,378,'DEINEN PLAN DURCH?',62,YEL);
+ if(t>=PAY&&t<S[13]){const o=env(t,PAY,S[13],0.001,0.25),zz=1.5-0.5*eb((t-PAY)/0.35);s+=`<g opacity="${o}" transform="translate(540,300) scale(${zz})">${txt(0,0,'ENTSCHEIDE VORHER.',82,GREEN,900,1,'middle',1)}</g>`+L(t,PAY+1.3,S[13],378,'UND MACH ES FEST.',66,WHITE);}
+ s+=L(t,S[13],S[14],300,'VORHER FESTMACHEN:',78,WHITE)+L(t,S[13]+0.3,S[14],378,'HEUTE SCHON VORBEREITEN.',54,GREEN);
+ s+=L(t,S[14],END,300,'PLANE FÜR DEIN',92,WHITE)+L(t,S[14]+0.6,END,378,'JETZT-ICH.',80,ORANGE);
+ s+=cpill(t,S[11]+0.1,PAY-0.1,'WAS IST DEIN „AB MONTAG“?');
+ s+=SRC(t,S[1],END,'Read & van Leeuwen (1998), OBHDP 76(2) · N = 200','Obst→Süßes: 70 von 99 · umgekehrt: 5 von 101 (Tab. 1)');
+ s+=endCard(t,END,'SCHICK DAS','JEMANDEM, DER IMMER','„AB MONTAG“ SAGT.');
+ s+=brand();
+ document.getElementById('stage').innerHTML=s;
+ const fl=document.getElementById('flash');const g=env(t,PAY,PAY+0.7,0.001,0.6);fl.style.background=GREEN;fl.style.opacity=0.38*g;
+};
+render(0);
+</script></body></html>
