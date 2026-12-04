@@ -389,4 +389,4 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 
 > 04.12. 18:32: „Was bereust du mit 80 mehr?“ live – YouTube x_zln5XFpMw · TikTok 7715502488685759777 (vidIQ 9845f8bd) · Instagram DgiPuxPudP9 (KI-Label). vidIQ-YouTube: 1 Upload heute übrig (21:00). Kommentare an Lukas geschickt.
 
-> 04.12. 21:04: „Was isst du nächste Woche?“ live – YouTube oyv1WPNKSbg · TikTok vidIQ 22fa912d zugestellt (completed) · Instagram Dgig6KfBTnO (KI-Label). vidIQ-YouTube-Kontingent 3/3 verbraucht (Reset 05.12. 09:00). tmp/-Dateien des 04.12. entfernt. Kommentare an Lukas geschickt.
+> 04.12. 21:04: „Was isst du nächste Woche?“ live – YouTube oyv1WPNKSbg · TikTok 7715541628605222183 (vidIQ 22fa912d) · Instagram Dgig6KfBTnO (KI-Label). vidIQ-YouTube-Kontingent 3/3 verbraucht (Reset 05.12. 09:00). tmp/-Dateien des 04.12. entfernt. Kommentare an Lukas geschickt.
