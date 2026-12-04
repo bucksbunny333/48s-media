@@ -387,4 +387,4 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 
 > 04.12. 12:32: „Welche Karte machst du eher voll?“ live – YouTube gVcgC0Q0U7Q · TikTok 7715409701638294817 (vidIQ 62ff7488) · Instagram Dghmhx1tdVm (KI-Label). vidIQ-YouTube: 2 Uploads heute übrig (18:30, 21:00). Kommentare an Lukas geschickt (kein Chrome).
 
-> 04.12. 18:32: „Was bereust du mit 80 mehr?“ live – YouTube x_zln5XFpMw · TikTok vidIQ 9845f8bd zugestellt (completed, kein Link geliefert) · Instagram DgiPuxPudP9 (KI-Label). vidIQ-YouTube: 1 Upload heute übrig (21:00). Kommentare an Lukas geschickt.
+> 04.12. 18:32: „Was bereust du mit 80 mehr?“ live – YouTube x_zln5XFpMw · TikTok 7715502488685759777 (vidIQ 9845f8bd) · Instagram DgiPuxPudP9 (KI-Label). vidIQ-YouTube: 1 Upload heute übrig (21:00). Kommentare an Lukas geschickt.
