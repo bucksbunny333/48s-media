@@ -384,3 +384,5 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 - Safe Zone: je 16–18 Standbilder aus dem fertigen Video mit roten Sperrzonen + 12 Hook-Standbilder; korrigiert: Karte B ragte in den rechten Rand (12:30), Ring-Beschriftungen zu breit + Prozentzahlen im schematischen Teil entfernt (12:30), „WAS WÄRE, WENN?“-Blasen im rechten Rand (18:30, neu gerendert), durchgestrichene Plan-Karten vom Panel verdeckt, Sprechblasen zu klein (21:00) → ok.
 - Ton: Tom Magic, eleven_v3, 1 Take/Satz (48 Takes, ~6.000 Credits), Starts aus gemessenen Dauern (fit.py), atempo 1,06 / 1,08 / 1,10; 21:00: Satz „Was ist da passiert?“ gestrichen (Länge); −14,0 / −14,0 / −14,0 LUFS; Musik Sidechain; SFX auf jedem Wechsel.
 - Mechaniken neu (Stempelkarte/Fortschrittsringe, Türen-Flur/alter Ben, Snack-Wagen/Plan-Ich vs. Jetzt-Ich) → bis 11.12. gesperrt.
+
+> 04.12. 12:32: „Welche Karte machst du eher voll?“ live – YouTube gVcgC0Q0U7Q · TikTok 7715409701638294817 (vidIQ 62ff7488) · Instagram Dghmhx1tdVm (KI-Label). vidIQ-YouTube: 2 Uploads heute übrig (18:30, 21:00). Kommentare an Lukas geschickt (kein Chrome).
