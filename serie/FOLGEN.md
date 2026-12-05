@@ -416,3 +416,5 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 - Ton: Tom Magic, eleven_v3, 1 Take/Satz (48 Takes, ~6.700 Credits), Starts aus gemessenen Dauern (fit.py), atempo 1,04 / 1,10 / 1,10; −14,0 / −14,1 / −14,2 LUFS; Musik Sidechain; SFX auf jedem Wechsel.
 - Mechaniken neu (Geschenk/Ticket + Freude-Kurven, Klausurbogen/Radierspuren, Kette mit Schloss Hantel–Kopfhörer) → bis 12.12. gesperrt.
 - Absicherung: create_trigger im geplanten Lauf nicht erlaubt → Slot-Erinnerungen 12:30/18:30/21:00 + Kontrollen 12:50/18:50/21:20 per send_later (trig_019G642c…, trig_0165bfoP…, trig_01Uz2TrP…, trig_01HY8mb4…, trig_01WZNB3L…, trig_01XSpdT6…).
+
+> 05.12. 12:3x: „Ding oder Erlebnis?“ – Instagram DgkLZ3Mu8gA (KI-Label) live. YouTube: Entwurf ef1ff2a6 angelegt, Veröffentlichen im Lauf von der Berechtigungsprüfung blockiert → NICHT online, Lukas informiert. TikTok 8a165bdc: vidIQ wiederholt Upload (TikTok API 404, Versuch 2) – Kontrolle 12:50.
