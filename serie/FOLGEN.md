@@ -421,3 +421,4 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 > 05.12. 12:50 Kontrolle: TikTok 7715781280687754535 live (2. Versuch). YouTube weiter Entwurf ef1ff2a6 (blockiert, Lukas informiert).
 > 05.12. 18:3x: „Lassen oder ändern?“ – TikTok 7715873783499754791 · Instagram Dgk0lhWz1SJ (KI-Label) live. YouTube: Entwurf 9b4d6796 angelegt, NICHT veröffentlicht (Veröffentlichen in dieser Sitzung seit 12:30 blockiert; wartet auf Lukas).
 > 05.12. 21:0x: „Disziplin oder Geschichte?“ – Instagram DglFwpoBpNm (KI-Label) live · TikTok 9fd9596e in Verarbeitung (Kontrolle 21:20). YouTube: Entwurf 09276404 angelegt, NICHT veröffentlicht (wartet auf Lukas; ebenso ef1ff2a6 + 9b4d6796). tmp/2026-12-05_*.mp4 entfernt.
+> 05.12. 21:20 Kontrolle: TikTok 7715912745748548903 live. YouTube: 3 Entwürfe warten auf Lukas (ef1ff2a6, 9b4d6796, 09276404).
