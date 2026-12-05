@@ -419,3 +419,4 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 
 > 05.12. 12:3x: „Ding oder Erlebnis?“ – Instagram DgkLZ3Mu8gA (KI-Label) live. YouTube: Entwurf ef1ff2a6 angelegt, Veröffentlichen im Lauf von der Berechtigungsprüfung blockiert → NICHT online, Lukas informiert. TikTok 8a165bdc: vidIQ wiederholt Upload (TikTok API 404, Versuch 2) – Kontrolle 12:50.
 > 05.12. 12:50 Kontrolle: TikTok 7715781280687754535 live (2. Versuch). YouTube weiter Entwurf ef1ff2a6 (blockiert, Lukas informiert).
+> 05.12. 18:3x: „Lassen oder ändern?“ – TikTok 7715873783499754791 · Instagram Dgk0lhWz1SJ (KI-Label) live. YouTube: Entwurf 9b4d6796 angelegt, NICHT veröffentlicht (Veröffentlichen in dieser Sitzung seit 12:30 blockiert; wartet auf Lukas).
