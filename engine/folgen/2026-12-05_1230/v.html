@@ -1,0 +1,134 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#000;font-family:Inter;color:#fff;overflow:hidden;position:relative}
+svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#flash{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920"></svg><div id="flash"></div>
+<script src="rig.js"></script><script src="poses.js"></script><script src="kit.js"></script><script src="h.js"></script><script src="k27.js"></script><script src="k29.js"></script><script src="d5.js"></script><script src="timing.js"></script>
+<script>
+// „Ding oder Erlebnis?“ – Van Boven & Gilovich (2003), JPSP 85(6), 1193–1202
+window.DUR=61.0; const PAY=S[13], END=57.6; const HV=(location.hash||'#B').slice(1);
+const FL=900, GX=270, TX=690;
+// Freude-Kurven (schematisch): Ding fällt, Erlebnis steigt
+const fDing=w=>0.92*Math.exp(-w*2.2)+0.18, fErl=w=>0.55+0.35*(1-Math.exp(-w*1.8));
+function box(t){let s='';const dull=t>=S[7]&&t<PAY?eo(cl((t-S[7]-0.3)/2.5)):0;const col=dull>0?`rgb(${Math.round(229-120*dull)},${Math.round(72+20*dull)},${Math.round(77+40*dull)})`:RED;
+ const open=t>=PAY?eo(cl((t-PAY)/0.5)):0;const bob=Math.sin(t*1.7)*5;
+ s+=`<g transform="translate(${GX},${FL+bob*0})">`;
+ // Glühen
+ const glow=t<S[7]?0.35+0.1*Math.sin(t*3):(t<PAY?0.35*(1-dull):0.5);s+=`<circle cx="0" cy="-130" r="170" fill="${t>=PAY?GREEN:YEL}" opacity="${glow*0.35}"/>`;
+ s+=`<rect x="-120" y="-200" width="240" height="200" rx="10" fill="${col}"/><rect x="-14" y="-200" width="28" height="200" fill="${YEL}" opacity="${1-0.5*dull}"/>`;
+ s+=`<g transform="translate(0,-200) rotate(${-35*open}) translate(${-60*open},${-50*open})"><rect x="-135" y="-50" width="270" height="56" rx="10" fill="${col}"/><rect x="-14" y="-50" width="28" height="56" fill="${YEL}"/><path d="M0,-50 C-60,-110 -90,-60 0,-50 C90,-60 60,-110 0,-50Z" fill="${YEL}"/></g>`;
+ if(open>0){const q=eb(cl((t-PAY-0.2)/0.4));s+=`<g transform="translate(0,${-230-120*q}) scale(${q}) rotate(-8)">${ticketShape(GREEN,'ERINNERUNG')}</g>`;}
+ s+=txt(0,60,t>=PAY?'GESCHENK':'DING',34,t>=PAY?GREEN:WHITE,900);
+ if(t>=S[7]&&t<S[9])s+=tag(0,-300,'WIRD NORMAL','#1a2030','#cfd6e6',22,cl((t-S[7]-1.2)/0.3));
+ return s+'</g>';}
+function ticketShape(col,lab){return `<path d="M-130,-60 L130,-60 L130,-18 A18,18 0 0 0 130,18 L130,60 L-130,60 L-130,18 A18,18 0 0 0 -130,-18Z" fill="${col}"/><line x1="70" y1="-50" x2="70" y2="50" stroke="#05070c" stroke-width="4" stroke-dasharray="8 8"/>`+txt(-25,14,lab,lab.length>8?28:34,'#05070c',900)+txt(100,10,'★',30,'#05070c',900)}
+function ticket(t){let s='';const shine=t>=S[8]?eo(cl((t-S[8]-0.3)/2.5)):0;const bob=Math.sin(t*1.7+1)*6;
+ s+=`<g transform="translate(${TX},${FL-110+bob})">`;
+ s+=`<circle r="${150+40*shine}" fill="${GREEN}" opacity="${0.12+0.25*shine}"/>`;
+ s+=`<g transform="rotate(-6)">${ticketShape(t>=S[8]?GREEN:BLUE,'KONZERT')}</g>`;
+ // Sterne, die mit der Zeit dazukommen
+ for(let i=0;i<5;i++){const q=eb(cl((t-S[8]-0.4-i*0.5)/0.3));if(q>0&&t<END){const a=-2.4+i*0.55;s+=`<g transform="translate(${Math.cos(a)*175},${Math.sin(a)*120-20}) scale(${q})">${txt(0,12,'★',40,YEL,900)}</g>`;}}
+ s+=`</g>`+txt(TX,FL+60,'ERLEBNIS',34,t>=S[8]?GREEN:WHITE,900);
+ return s;}
+function note(t){if(t>=S[2])return'';let x=480+Math.sin(t*1.1)*150,y=600+Math.sin(t*2.2)*20;
+ if(t>=S[1]){const k=eio(cl((t-S[1]-0.3)/1.0));x=480+(GX-480)*k;y=600+(FL-160-600)*k;}
+ return `<g transform="translate(${x},${y}) rotate(${Math.sin(t*1.5)*8})"><rect x="-90" y="-46" width="180" height="92" rx="10" fill="#7fb89a" stroke="#3f7a5b" stroke-width="5"/><circle r="30" fill="none" stroke="#3f7a5b" stroke-width="5"/>${txt(0,12,'100 €',32,'#0f2a17',900)}</g>`;}
+function ben(t){if(t>=END)return'';let pose=Object.assign({},P.stand,{torso:0,headTilt:-6});let x=480,col='#cfd6e6',old=false,flip=false;
+ if(t<S[2]){flip=Math.floor(t/1.2)%2===1;}
+ if(t>=S[11]&&t<S[12]){old=true;pose=Object.assign({},P.stand,{torso:-12,headTilt:-10,lua:-25,lla:-10});}
+ if(t>=S[12]&&t<PAY){pose=P.reach;flip=false;x=470;}
+ if(t>=PAY){pose=t<S[14]?P.reach:P.cheer;col=YEL;}
+ let s=benAt(x,FL,pose,0.55,col,0,1,flip);if(old)s+=`<line x1="${x-32}" y1="${FL-110}" x2="${x-41}" y2="${FL}" stroke="#8a6a4a" stroke-width="6" stroke-linecap="round"/>`+tag(x,FL-330,'MIT 80','#cfd6e6','#05070c',22);
+ return s;}
+function scene(t){if(t>=END)return'';return box(t)+ticket(t)+ben(t)+note(t);}
+// ---------- Panels
+function crowdPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ for(let i=0;i<48;i++){const c=i%12,r=Math.floor(i/12);const q=eb(cl((t-a-0.1-i*0.02)/0.25));if(q>0)s+=minifig(135+c*60,1075+r*62,'#5c6b85',q*0.95);}
+ s+=txt(465,1360,fmt(countUp(t,a+0.2,1.6,1263))+' BEFRAGTE',46,YEL,900)+txt(465,1400,'„Welcher Kauf hat dich glücklicher gemacht?“',24,'#cfd6e6',800);
+ return s+'</g>';}
+function splitPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1040,'VON 100 BEFRAGTEN SAGTEN …',30,'#cfd6e6',900);
+ s+=grid100(t,a,1070,[[57,GREEN,0.3],[34,ORANGE,2.6]]);
+ const yl=1330;s+=`<g opacity="${cl((t-a-0.8)/0.3)}">`+txt(95,yl,'■',34,GREEN,900,1,'start')+txt(135,yl,'ERLEBNIS  57 %',34,WHITE,900,1,'start')+'</g>';
+ s+=`<g opacity="${cl((t-a-3.0)/0.3)}">`+txt(465,yl,'■',34,ORANGE,900,1,'start')+txt(505,yl,'DING  34 %',34,WHITE,900,1,'start')+'</g>';
+ s+=txt(465,yl+50,'Rest: keine klare Wahl',22,'#8a93a3',700,cl((t-a-3.4)/0.3));
+ return s+'</g>';}
+function curvePanel(t,a,b,showE=true){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ const x0=135,x1=815,y0=1330,h=260;s+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#5c6b85" stroke-width="4"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-h}" stroke="#5c6b85" stroke-width="4"/>`+txt(x1,y0+40,'ZEIT →',24,'#8a93a3',800,1,'end')+txt(x0+10,y0-h-14,'FREUDE',24,'#8a93a3',800,1,'start')+txt(x0,y0+40,'KAUF',24,'#8a93a3',800,1,'start');
+ const path=(f,k)=>{let d='';for(let i=0;i<=60*k;i++){const w=i/60;d+=(i?'L':'M')+(x0+w*(x1-x0)).toFixed(1)+','+(y0-f(w*2)*h).toFixed(1);}return d;};
+ const kD=eo(cl((t-a-0.2)/2.2));s+=`<path d="${path(fDing,kD)}" fill="none" stroke="${ORANGE}" stroke-width="10" stroke-linecap="round"/>`;
+ if(kD>0.9)s+=txt(x1-10,y0-fDing(2)*h-20,'DING',28,ORANGE,900,1,'end');
+ if(showE&&t>=S[8]){const kE=eo(cl((t-S[8]-0.2)/2.2));s+=`<path d="${path(fErl,kE)}" fill="none" stroke="${GREEN}" stroke-width="10" stroke-linecap="round"/>`;if(kE>0.9)s+=txt(x1-10,y0-fErl(2)*h-20,'ERLEBNIS',28,GREEN,900,1,'end');}
+ s+=txt(465,1415,'schematisch',22,'#8a93a3',700);
+ return s+'</g>';}
+function selfPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ const it=[['DENKEN ÖFTER ZURÜCK AN …',0.83,GREEN,0.2]];if(t>=S[10])it.push(['… DAS MACHT AUS, WER ICH BIN',0.89,GREEN,S[10]-a+0.2]);
+ s+=bars(t,a,1060,it);s+=txt(465,1330,'… beim ERLEBNIS',36,WHITE,900,cl((t-a-1.0)/0.3));
+ s+=txt(465,1380,'Studenten-Umfragen, N = 40 bzw. 76',22,'#8a93a3',700);
+ return s+'</g>';}
+function tvPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;const q=eb(cl((t-a-0.1)/0.35));
+ s+=`<g transform="translate(300,1200) scale(${q})"><rect x="-120" y="-80" width="240" height="160" rx="12" fill="#1a2030" stroke="#5c6b85" stroke-width="8"/><line x1="-40" y1="80" x2="-60" y2="120" stroke="#5c6b85" stroke-width="8"/><line x1="40" y1="80" x2="60" y2="120" stroke="#5c6b85" stroke-width="8"/></g>`+xmark(300,1200,70,cl((t-a-0.8)/0.2));
+ s+=bubble(640,1150,'WEISST DU NOCH …?',GREEN,cl((t-a-1.0)/0.3),0.85);
+ s+=txt(640,1260,'DAS KONZERT.',34,WHITE,900,cl((t-a-1.4)/0.3))+txt(640,1305,'DER AUSFLUG.',34,WHITE,900,cl((t-a-1.7)/0.3));
+ return s+'</g>';}
+function xmasPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;const q=eb(cl((t-a-0.1)/0.35));
+ s+=`<g transform="translate(465,1190) scale(${q})"><rect x="-110" y="-120" width="220" height="230" rx="20" fill="#0b0f16" stroke="${RED}" stroke-width="8"/><rect x="-110" y="-120" width="220" height="60" rx="20" fill="${RED}"/>${txt(0,-78,'DEZEMBER',28,WHITE,900)}${txt(0,50,'24',110,WHITE,900)}</g>`;
+ s+=txt(465,1385,'NOCH '+Math.max(0,19)+' TAGE',34,YEL,900,cl((t-a-0.6)/0.3));
+ return s+'</g>';}
+function listPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ ['EIN KONZERT','EIN AUSFLUG','EIN ABEND ZUSAMMEN'].forEach((l,i)=>{const q=eb(cl((t-a-0.2-i*0.9)/0.3));s+=`<g opacity="${cl(q)}" transform="translate(${-50*(1-q)},0)"><circle cx="150" cy="${1080+i*110}" r="34" fill="${GREEN}"/>`+txt(150,1094+i*110,'✓',40,'#05070c',900)+txt(210,1096+i*110,l,46,WHITE,900,1,'start')+'</g>';});
+ s+=txt(465,1400,'Beispiele',22,'#8a93a3',700);
+ return s+'</g>';}
+// ---------- SFX
+window.SFXC=()=>{const c=[[0,'whoosh'],[0.05,'boom']];for(let k=1;k<5;k++)c.push([k*1.2,'tick']);
+ c.push([S[1],'whoosh'],[S[1]+1.3,'pop'],[S[2],'whoosh']);for(let i=0;i<14;i++)c.push([S[2]+0.15+i*0.1,'tick']);
+ c.push([S[3],'whoosh']);for(let i=0;i<12;i++)c.push([S[3]+0.3+i*0.12,'tick']);c.push([S[3]+2.6,'pop']);for(let i=0;i<8;i++)c.push([S[3]+2.7+i*0.11,'tick']);c.push([S[3]+3.6,'ding']);
+ c.push([S[4],'whoosh'],[S[4]+0.3,'pop'],[S[5],'whoosh'],[S[5]+0.3,'pop'],[S[6],'whoosh'],[S[6]+0.2,'tick'],[S[7],'whoosh'],[S[7]+1.2,'buzz'],[S[8],'whoosh']);for(let i=0;i<5;i++)c.push([S[8]+0.4+i*0.5,'pop']);
+ c.push([S[9],'whoosh'],[S[9]+1.0,'ding'],[S[10],'whoosh'],[S[10]+1.0,'ding'],[S[11],'whoosh'],[S[11]+0.9,'buzz'],[S[11]+1.1,'pop'],[S[12],'whoosh']);
+ for(let k=0;k<10;k++)c.push([S[12]+0.4+k*((PAY-S[12]-0.5)/10),'tick']);
+ c.push([PAY,'boom'],[PAY+0.05,'ding'],[S[14],'whoosh']);for(let i=0;i<3;i++)c.push([S[14]+0.2+i*0.9,'pop']);
+ c.push([S[15],'whoosh'],[S[15]+0.3,'pop'],[END,'whoosh'],[END+0.2,'pop'],[END+0.8,'ding']);return c;};
+// ---------- Render
+window.render=function(t){let s=bg(t<0.6?0.3*(1-t/0.6)+0.1:(t>=S[7]&&t<S[8]?0.2:(t>=S[12]&&t<PAY?0.22:0)),t>=PAY&&t<END?0.5:0);
+ s+=head();
+ const z=(HV==='B'&&t<S[1])?`translate(480,780) scale(${1.12-0.02*t}) translate(-480,-780)`:'';
+ s+=`<g transform="${z}">`+scene(t)+'</g>';
+ let cm={};if(t<S[1])cm={hl:Math.floor(t/1.2)%2};else if(t<S[2])cm={hl:0,badge:[['DIE MEISTEN',YEL],null]};
+ if((HV!=='C'||t>0.8)&&t<S[2]+0.3)s+=cardsW(t,1170,[['DING','ETWAS KAUFEN'],['ERLEBNIS','ETWAS MACHEN']],env(t,-1,S[2]+0.3,0.001,0.3),cm);
+ s+=panel(t,S[2],S[3])+crowdPanel(t,S[2],S[3]);
+ s+=panel(t,S[3],S[4])+splitPanel(t,S[3],S[4]);
+ if(t>=S[4]&&t<S[5])s+=cardsW(t,1170,[['DING','34 %'],['ERLEBNIS','57 %']],env(t,S[4],S[5],0.2,0.25),{win:1,badge:[['BLEIBT – ABER …',ORANGE],null]});
+ s+=shareTag(t,S[5]+0.05,S[6],'SCHICK DAS JEMANDEM,','DEM DU NOCH WAS SCHENKST.',1190);
+ s+=panel(t,S[7],S[9])+curvePanel(t,S[7],S[9]);
+ s+=panel(t,S[9],S[11])+selfPanel(t,S[9],S[11]);
+ s+=panel(t,S[11],S[12])+tvPanel(t,S[11],S[12]);
+ s+=panel(t,S[12],PAY)+xmasPanel(t,S[12],PAY);
+ if(t>=PAY&&t<S[14])s+=cardsW(t,1170,[['DING','NUTZT SICH AB'],['ERINNERUNG','WIRD BESSER']],env(t,PAY,S[14],0.2,0.25),{win:1});
+ s+=panel(t,S[14],S[15])+listPanel(t,S[14],S[15]);
+ s+=panel(t,S[15],END)+curvePanel(t,S[15],END);
+ s+=LH(t,-1,S[1],300,'100 € ÜBRIG:',96,WHITE)+LH(t,-1,S[1],378,'DING ODER ERLEBNIS?',70,YEL);
+ s+=L(t,S[1],S[2],300,'DIE MEISTEN:',96,WHITE)+L(t,S[1]+0.5,S[2],378,'„DAS DING. DAS BLEIBT.“',58,ORANGE);
+ s+=L(t,S[2],S[3],300,'FORSCHER FRAGTEN:',80,WHITE)+L(t,S[2]+0.5,S[3],378,'WAS MACHTE GLÜCKLICHER?',56,YEL);
+ s+=L(t,S[3],S[4],300,'57 %: ERLEBNIS.',90,GREEN)+L(t,S[3]+2.6,S[4],378,'NUR 34 %: DAS DING.',66,ORANGE);
+ s+=L(t,S[4],S[5],300,'WAS BLEIBT,',100,WHITE)+L(t,S[4]+0.5,S[5],378,'MACHT SELTENER GLÜCKLICH.',52,YEL);
+ s+=L(t,S[5],S[6],300,'NOCH KEIN',100,WHITE)+L(t,S[5]+0.3,S[6],378,'WEIHNACHTSGESCHENK?',62,YEL);
+ s+=L(t,S[6],S[7],300,'ABER WARUM?',100,WHITE);
+ s+=L(t,S[7],S[8],300,'EIN DING',100,WHITE)+L(t,S[7]+0.4,S[8],378,'WIRD NORMAL.',72,ORANGE);
+ s+=L(t,S[8],S[9],300,'EIN ERLEBNIS',90,WHITE)+L(t,S[8]+0.4,S[9],378,'WIRD OFT SCHÖNER.',66,GREEN);
+ s+=L(t,S[9],S[10],300,'83 %',120,GREEN)+L(t,S[9]+0.4,S[10],378,'DENKEN ÖFTER DRAN ZURÜCK.',52,WHITE);
+ s+=L(t,S[10],S[11],300,'89 %:',120,GREEN)+L(t,S[10]+0.4,S[11],378,'„DAS BIN ICH.“',72,WHITE);
+ s+=L(t,S[11],S[12],300,'MIT 80 ERZÄHLT',86,WHITE)+L(t,S[11]+0.4,S[12],378,'KEINER VOM FERNSEHER.',58,YEL);
+ s+=L(t,S[12],PAY,300,'WAS SCHENKST DU',84,WHITE)+L(t,S[12]+0.3,PAY,378,'DIESES JAHR?',72,YEL);
+ if(t>=PAY&&t<S[14]){const o=env(t,PAY,S[14],0.001,0.25),zz=1.5-0.5*eb((t-PAY)/0.35);s+=`<g opacity="${o}" transform="translate(540,300) scale(${zz})">${txt(0,0,'SCHENK EINE',96,WHITE,900,1,'middle',1)}</g>`+L(t,PAY+0.3,S[14],378,'ERINNERUNG.',80,GREEN);}
+ s+=L(t,S[14],S[15],300,'ZUM BEISPIEL:',96,WHITE)+L(t,S[14]+0.4,S[15],378,'ZEIT ZUSAMMEN.',72,GREEN);
+ s+=L(t,S[15],END,300,'DINGE VERBLASSEN.',80,ORANGE)+L(t,S[15]+1.4,END,378,'ERINNERUNGEN BLEIBEN.',62,GREEN);
+ s+=cpill(t,S[6]+0.1,S[7]-0.05,'WAS WAR DEIN BESTER KAUF?');
+ s+=SRC(t,S[2],END,'Van Boven & Gilovich (2003), JPSP 85(6) · 1.263 Befragte (USA)','100 € = Beispiel · Kurven schematisch');
+ s+=endCard(t,END,'SCHICK DAS','JEMANDEM, DEM DU NOCH','EIN GESCHENK SCHULDEST.');
+ s+=brand();
+ document.getElementById('stage').innerHTML=s;
+ const fl=document.getElementById('flash');const g=env(t,PAY,PAY+0.7,0.001,0.6);fl.style.background=GREEN;fl.style.opacity=0.38*g;
+};
+render(0);
+</script></body></html>

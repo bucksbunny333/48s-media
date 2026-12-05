@@ -1,0 +1,140 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#000;font-family:Inter;color:#fff;overflow:hidden;position:relative}
+svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#flash{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920"></svg><div id="flash"></div>
+<script src="rig.js"></script><script src="poses.js"></script><script src="kit.js"></script><script src="h.js"></script><script src="k27.js"></script><script src="k29.js"></script><script src="d5.js"></script><script src="timing.js"></script>
+<script>
+// „Disziplin oder Geschichte?“ – Milkman, Minson & Volpp (2014), Management Science 60(2), 283–299
+window.DUR=61.0; const PAY=S[13], END=57.6; const HV=(location.hash||'#B').slice(1);
+const FL=905, BX=330, HX=740, HY=640;
+function phones(x,y,sc,col){return `<g transform="translate(${x},${y}) scale(${sc})"><path d="M-60,10 A60,60 0 0 1 60,10" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round"/><rect x="-78" y="0" width="34" height="56" rx="12" fill="${col}"/><rect x="44" y="0" width="34" height="56" rx="12" fill="${col}"/></g>`}
+function dumbbell(x,y,sc,col='#cfd6e6'){return `<g transform="translate(${x},${y}) scale(${sc})"><rect x="-60" y="-6" width="120" height="12" rx="6" fill="${col}"/><rect x="-80" y="-30" width="22" height="60" rx="6" fill="${col}"/><rect x="58" y="-30" width="22" height="60" rx="6" fill="${col}"/></g>`}
+function lock(x,y,sc,open,col){return `<g transform="translate(${x},${y}) scale(${sc})"><path d="M-26,-10 L-26,-38 A26,26 0 0 1 26,-38 L26,${-10-28*open}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round"/><rect x="-40" y="-14" width="80" height="64" rx="12" fill="${col}"/><circle cx="0" cy="14" r="8" fill="#05070c"/></g>`}
+// Zustand der Kopplung: 0 = keine, 1 = verbunden, -1 = gebrochen
+function link(t){if(t<S[1]+0.8)return 0;if(t<S[9])return 1;if(t<S[11])return -1;return 1;}
+function scene(t){if(t>=END)return'';let s='';const L=link(t);
+ // Ben mit Hantel (Curl), Kopfhörer: in Frame 0 schwebend rechts, ab S[1] auf dem Kopf? -> bleiben als Objekt rechts, Kette zur Hantel
+ const curl=0.5+0.5*Math.sin(t*(t<S[2]?2.2:(L===-1?0.8:3.2)));
+ const pose=Object.assign({},P.stand,{torso:-2,lua:-20,lla:-60-80*curl,rua:12,headTilt:-4});
+ let col=t>=PAY?YEL:'#cfd6e6';
+ s+=benAt(BX,FL,pose,0.6,col,0,1,false);
+ const d=FIG.draw(Object.assign({x:BX,y:FL-(88+86)*0.6,s:0.6},pose),{});const hand=d.lh;
+ s+=dumbbell(hand[0],hand[1],0.75);
+ // Kopfhörer-Position
+ let hx=HX,hy=HY+Math.sin(t*1.6)*12;if(L===-1){const k=eo(cl((t-S[9]-0.2)/1.5));hx=HX+60*k;hy=HY-60*k+Math.sin(t*1.6)*12;}
+ const hcol=t>=PAY?GREEN:(L===-1?'#5c6b85':BLUE);
+ // Noten
+ for(let i=0;i<3;i++){const ph=(t*0.6+i/3)%1;if(L!==-1)s+=txt(hx-40+i*40+Math.sin(ph*6)*10,hy-40-ph*120,'♪',44,hcol,900,1-ph);}
+ s+=phones(hx,hy,1.3,hcol);
+ // Kette Hand -> Kopfhörer mit Schloss
+ if(L!==0){const kIn=eo(cl((t-S[1]-0.8)/0.6));const mx=(hand[0]+hx)/2,my=(hand[1]+hy+40)/2;
+  if(L===1){const x2=hand[0]+(hx-hand[0])*kIn,y2=hand[1]+(hy+40-hand[1])*kIn;s+=`<line x1="${hand[0]}" y1="${hand[1]}" x2="${x2}" y2="${y2}" stroke="${t>=S[11]?GREEN:YEL}" stroke-width="8" stroke-dasharray="18 10"/>`;if(kIn>0.9)s+=lock(mx,my,1,0,t>=S[11]?GREEN:YEL)+tag(mx,my+95,'NUR IM GYM',t>=S[11]?GREEN:YEL,'#05070c',22);}
+  else{const k=eo(cl((t-S[9])/0.6));s+=`<line x1="${hand[0]}" y1="${hand[1]}" x2="${mx-30-40*k}" y2="${my+20*k}" stroke="${RED}" stroke-width="8" stroke-dasharray="18 10"/><line x1="${mx+30+40*k}" y1="${my-20*k}" x2="${hx}" y2="${hy+40}" stroke="${RED}" stroke-width="8" stroke-dasharray="18 10"/>`+lock(mx,my+40*k,1,1,RED)+tag(mx,my+140,'PAUSE',RED,'#05070c',22);}}
+ s+=txt(BX+10,FL+55,'TRAINING',30,WHITE,900)+txt(HX,FL+55,'GESCHICHTE',30,hcol===BLUE?WHITE:hcol,900);
+ return s;}
+// ---------- Panels
+function studyPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ for(let i=0;i<3;i++){const q=eb(cl((t-a-0.2-i*0.25)/0.3));s+=`<g opacity="${cl(q)}" transform="translate(${215+i*250},1160) scale(${q})"><rect x="-90" y="-110" width="180" height="220" rx="22" fill="#1a2030" stroke="#2a3444" stroke-width="5"/>${phones(0,-30,0.8,BLUE)}${txt(0,70,'HÖRBUCH',26,WHITE,900)}</g>`;}
+ s+=txt(465,1340,'226 TEILNEHMENDE',40,YEL,900,cl((t-a-1.2)/0.3))+txt(465,1385,'Hörbuch-Player nur im Fitnessstudio',26,'#cfd6e6',800,cl((t-a-1.4)/0.3));
+ return s+'</g>';}
+function gymBars(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1040,'TRAININGS PRO WOCHE (ANFANG)',30,'#cfd6e6',900);
+ const q1=eo(cl((t-a-0.3)/0.8)),q2=eo(cl((t-a-1.0)/1.0));const base=1340,H=200;
+ s+=`<rect x="130" y="${base-H*0.94/1.42*q1}" width="180" height="${H*0.94/1.42*q1}" rx="14" fill="#5c6b85"/><rect x="620" y="${base-H*q2}" width="180" height="${H*q2}" rx="14" fill="${GREEN}"/>`;
+ s+=txt(220,base-H*0.94/1.42*q1-16,(0.94*q1).toFixed(2).replace('.',','),36,WHITE,900)+txt(710,base-H*q2-16,(0.94+0.48*q2).toFixed(2).replace('.',','),36,WHITE,900);
+ s+=txt(220,base+40,'OHNE',28,WHITE,900)+txt(710,base+40,'MIT HÖRBUCH',28,GREEN,900);
+ s+=txt(465,1200,'+51 %',64,GREEN,900,cl((t-a-2.0)/0.3));
+ return s+'</g>';}
+function noForce(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ [['STRAFE',RED,'✗'],['ZWANG',RED,'✗'],['„WIE GEHT\'S WEITER?“',GREEN,'✓']].forEach(([l,c,m],i)=>{const q=eb(cl((t-a-0.2-i*0.8)/0.3));s+=`<g opacity="${cl(q)}" transform="translate(${-50*(1-q)},0)"><circle cx="150" cy="${1080+i*110}" r="34" fill="${c}"/>`+txt(150,1094+i*110,m,40,'#05070c',900)+txt(210,1096+i*110,l,i===2?40:46,i===2?GREEN:WHITE,900,1,'start')+'</g>';});
+ return s+'</g>';}
+function payPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ s+=bars(t,a,1060,[['WOLLTEN DANACH DAFÜR ZAHLEN',0.61,YEL,0.2]]);
+ for(let i=0;i<5;i++){const q=eb(cl((t-a-1.2-i*0.15)/0.3));s+=`<g opacity="${cl(q)}" transform="translate(${300+i*80},${1270-i*8}) scale(${q})"><circle r="32" fill="${YEL}"/><circle r="22" fill="none" stroke="#a88a00" stroke-width="5"/></g>`;}
+ s+=txt(465,1380,'„Lasst das Hörbuch im Gym eingeschlossen!“',26,'#cfd6e6',800,cl((t-a-1.6)/0.3));
+ return s+'</g>';}
+function bundlePanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ const q1=eb(cl((t-a-0.2)/0.35)),q2=eb(cl((t-a-0.6)/0.35)),q3=eb(cl((t-a-1.0)/0.35));
+ s+=`<g transform="translate(250,1180) scale(${q1})"><rect x="-150" y="-120" width="300" height="240" rx="26" fill="#0f1a2e" stroke="${BLUE}" stroke-width="8"/>${txt(0,-55,'WAS DU',30,'#cfd6e6',900)}${txt(0,0,'WILLST',56,BLUE,900)}${txt(0,70,t>=S[7]?'Hörbuch':'',32,WHITE,800)}</g>`;
+ s+=`<g transform="translate(680,1180) scale(${q2})"><rect x="-150" y="-120" width="300" height="240" rx="26" fill="#0f2a17" stroke="${GREEN}" stroke-width="8"/>${txt(0,-55,'WAS DU',30,'#cfd6e6',900)}${txt(0,0,'SOLLTEST',52,GREEN,900)}${txt(0,70,t>=S[7]?'Training':'',32,WHITE,800)}</g>`;
+ s+=`<g transform="translate(465,1180) scale(${q3})">`+lock(0,0,1.1,0,YEL)+'</g>';
+ s+=txt(465,1390,'= VERSUCHUNGS-BÜNDEL',40,YEL,900,cl((t-a-1.4)/0.3));
+ return s+'</g>';}
+function dropPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ const x0=135,x1=815,y0=1340,h=240;s+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#5c6b85" stroke-width="4"/>`+txt(x1,y0+38,'WOCHEN →',24,'#8a93a3',800,1,'end')+txt(x0,1050,'MEHR TRAININGS ALS OHNE',24,'#8a93a3',800,1,'start');
+ const f=w=>w<0.62?0.95-0.25*w:0.12; const k=eo(cl((t-a-0.2)/2.2));let d='';for(let i=0;i<=60*k;i++){const w=i/60;d+=(i?'L':'M')+(x0+w*(x1-x0)).toFixed(1)+','+(y0-f(w)*h).toFixed(1);}
+ s+=`<path d="${d}" fill="none" stroke="${k*1>0.62?RED:GREEN}" stroke-width="10" stroke-linejoin="round"/>`;
+ const xm=x0+0.6*(x1-x0);s+=`<line x1="${xm}" y1="${y0}" x2="${xm}" y2="${y0-h-10}" stroke="${RED}" stroke-width="4" stroke-dasharray="10 8" opacity="${cl((t-a-0.8)/0.3)}"/>`+tag(xm,y0-h+40,'FEIERTAGS-PAUSE',RED,'#05070c',22,cl((t-a-0.8)/0.3));
+ s+=txt(465,1415,'schematisch · Studie: Effekt sank nach Thanksgiving',22,'#8a93a3',700);
+ return s+'</g>';}
+function rulesPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ [['BELOHNUNG NUR DORT',GREEN],['AUCH NACH DER PAUSE',GREEN]].forEach(([l,c],i)=>{const q=eb(cl((t-a-0.3-i*1.1)/0.3));s+=`<g opacity="${cl(q)}" transform="translate(${-50*(1-q)},0)"><circle cx="150" cy="${1110+i*130}" r="38" fill="${c}"/>`+txt(150,1126+i*130,String(i+1),44,'#05070c',900)+txt(215,1126+i*130,l,46,WHITE,900,1,'start')+'</g>';});
+ return s+'</g>';}
+function chipsPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ ['SERIE?','PODCAST?','PLAYLIST?'].forEach((l,i)=>{const q=eb(cl((t-a-0.2-i*0.8)/0.35));s+=`<g opacity="${cl(q)}" transform="translate(${190+i*275},1180) scale(${q})"><rect x="-120" y="-60" width="240" height="120" rx="60" fill="#0f1a2e" stroke="${BLUE}" stroke-width="7"/>${txt(0,14,l,38,WHITE,900)}</g>`;});
+ s+=txt(465,1360,'Was hörst / schaust du am liebsten?',30,'#cfd6e6',800,cl((t-a-2.4)/0.3));
+ return s+'</g>';}
+function pairPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ [['PODCAST','LAUFEN'],['PLAYLIST','LERNEN'],['SERIE','AUFRÄUMEN']].forEach(([w,d],i)=>{const q=eb(cl((t-a-0.2-i*0.7)/0.3));const y=1080+i*115;
+  s+=`<g opacity="${cl(q)}" transform="translate(${-50*(1-q)},0)">`+txt(395,y+14,w,42,BLUE,900,1,'end')+`<g transform="translate(465,${y-6}) scale(0.55)">${lock(0,0,1,0,GREEN)}</g>`+txt(535,y+14,d,42,GREEN,900,1,'start')+'</g>';});
+ s+=txt(465,1420,'Beispiele',22,'#8a93a3',700);
+ return s+'</g>';}
+function calPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ ['24','25','26'].forEach((d,i)=>{const q=eb(cl((t-a-0.2-i*0.3)/0.35));s+=`<g opacity="${cl(q)}" transform="translate(${215+i*250},1180) scale(${q})"><rect x="-100" y="-110" width="200" height="220" rx="20" fill="#0b0f16" stroke="${RED}" stroke-width="7"/><rect x="-100" y="-110" width="200" height="56" rx="20" fill="${RED}"/>${txt(0,-70,'DEZ',28,WHITE,900)}${txt(0,40,d,90,WHITE,900)}</g>`;});
+ s+=txt(465,1365,'🔒 REGEL BLEIBT',40,GREEN,900,cl((t-a-1.6)/0.3));
+ return s+'</g>';}
+// ---------- SFX
+window.SFXC=()=>{const c=[[0,'whoosh'],[0.05,'boom']];for(let k=1;k<5;k++)c.push([k*1.2,'tick']);
+ c.push([S[1],'whoosh'],[S[1]+0.9,'pop'],[S[1]+1.4,'ding']);for(let i=0;i<3;i++)c.push([S[1]+0.2+i*0.25,'pop']);
+ c.push([S[2],'whoosh']);for(let i=0;i<10;i++)c.push([S[2]+0.4+i*0.15,'tick']);c.push([S[2]+2.1,'boom'],[S[2]+2.15,'ding']);
+ c.push([S[3],'whoosh'],[S[3]+0.2,'buzz'],[S[3]+1.0,'buzz'],[S[3]+1.8,'ding'],[S[4],'whoosh']);for(let i=0;i<5;i++)c.push([S[4]+1.2+i*0.15,'pop']);
+ c.push([S[5],'whoosh'],[S[5]+0.3,'pop'],[S[6],'whoosh'],[S[6]+0.2,'pop'],[S[6]+0.6,'pop'],[S[6]+1.0,'ding'],[S[7],'whoosh'],[S[8],'whoosh'],[S[8]+0.2,'buzz'],[S[9],'boom'],[S[9]+0.1,'buzz'],[S[10],'whoosh'],[S[11],'whoosh'],[S[11]+0.3,'ding'],[S[11]+1.4,'ding'],[S[12],'whoosh']);
+ for(let i=0;i<3;i++)c.push([S[12]+0.2+i*0.8,'pop']);for(let k=0;k<6;k++)c.push([S[12]+2.6+k*((PAY-S[12]-2.7)/6),'tick']);
+ c.push([PAY,'boom'],[PAY+0.05,'ding']);for(let i=0;i<3;i++)c.push([PAY+0.2+i*0.7,'pop']);
+ c.push([S[14],'whoosh'],[S[14]+0.4,'ding'],[S[15],'whoosh']);for(let i=0;i<3;i++)c.push([S[15]+0.2+i*0.3,'pop']);c.push([S[15]+1.4,'ding'],[END,'whoosh'],[END+0.2,'pop'],[END+0.8,'ding']);return c;};
+// ---------- Render
+window.render=function(t){let s=bg(t<0.6?0.3*(1-t/0.6)+0.1:(t>=S[8]&&t<S[11]?0.25:(t>=S[12]&&t<PAY?0.2:0)),t>=PAY&&t<END?0.5:0);
+ s+=head();
+ const z=(HV==='B'&&t<S[1])?`translate(540,960) scale(${1.12-0.02*t}) translate(-540,-960)`:'';
+ s+=`<g transform="${z}">`+scene(t)+'</g>';
+ const cm=t<S[1]?{hl:Math.floor(t/1.2)%2}:{};
+ if((HV!=='C'||t>0.8)&&t<S[1]+0.3)s+=cardsW(t,1170,[['DISZIPLIN','ZÄHNE ZUSAMMEN'],['GESCHICHTE','HÖRBUCH, SERIE']],env(t,-1,S[1]+0.3,0.001,0.3),cm);
+ s+=panel(t,S[1]+0.3,S[2])+studyPanel(t,S[1]+0.3,S[2]);
+ s+=panel(t,S[2],S[3])+gymBars(t,S[2],S[3]);
+ s+=panel(t,S[3],S[4])+noForce(t,S[3],S[4]);
+ s+=panel(t,S[4],S[5])+payPanel(t,S[4],S[5]);
+ s+=shareTag(t,S[5]+0.05,S[6],'SCHICK DAS JEMANDEM,','DER NIE LUST AUF SPORT HAT.',1190);
+ s+=panel(t,S[6],S[8])+bundlePanel(t,S[6],S[8]);
+ s+=panel(t,S[9],S[11])+dropPanel(t,S[9],S[11]);
+ s+=panel(t,S[11],S[12])+rulesPanel(t,S[11],S[12]);
+ s+=panel(t,S[12],PAY)+chipsPanel(t,S[12],PAY);
+ s+=panel(t,PAY,S[14])+pairPanel(t,PAY,S[14]);
+ if(t>=S[14]&&t<S[15])s+=cardsW(t,1170,[['DISZIPLIN','MEHR DAVON?'],['KOPPLUNG','BESSER!']],env(t,S[14],S[15],0.2,0.25),{win:1});
+ s+=panel(t,S[15],END)+calPanel(t,S[15],END);
+ s+=LH(t,-1,S[1],300,'ÖFTER ZUM SPORT – MIT …',72,WHITE)+LH(t,-1,S[1],378,'DISZIPLIN ODER GESCHICHTE?',58,YEL);
+ s+=L(t,S[1],S[2],300,'SPANNENDE HÖRBÜCHER –',72,WHITE)+L(t,S[1]+1.4,S[2],378,'ABER NUR IM FITNESSSTUDIO.',52,YEL);
+ s+=L(t,S[2],S[3],300,'ERGEBNIS:',100,WHITE)+L(t,S[2]+0.4,S[3],378,'+51 % TRAININGS.',72,GREEN);
+ s+=L(t,S[3],S[4],300,'KEIN ZWANG.',100,WHITE)+L(t,S[3]+1.5,S[4],378,'NUR NEUGIER.',72,GREEN);
+ s+=L(t,S[4],S[5],300,'61 % WOLLTEN',96,WHITE)+L(t,S[4]+0.4,S[5],378,'SOGAR DAFÜR ZAHLEN.',66,YEL);
+ s+=L(t,S[5],S[6],300,'KENNST DU WEN',90,WHITE)+L(t,S[5]+0.3,S[6],378,'OHNE LUST AUF SPORT?',62,YEL);
+ s+=L(t,S[6],S[7],300,'DER TRICK:',100,WHITE)+L(t,S[6]+0.3,S[7],378,'VERSUCHUNGS-BÜNDEL.',66,YEL);
+ s+=L(t,S[7],S[8],300,'WOLLEN',100,BLUE)+L(t,S[7]+0.5,S[8],378,'AN SOLLEN KOPPELN.',66,GREEN);
+ s+=L(t,S[8],S[9],300,'ABER …',120,RED);
+ s+=L(t,S[9],S[10],300,'NACH DEN FEIERTAGEN:',72,WHITE)+L(t,S[9]+0.5,S[10],378,'EFFEKT FAST WEG.',70,RED);
+ s+=L(t,S[10],S[11],300,'DIE PAUSE',100,WHITE)+L(t,S[10]+0.4,S[11],378,'BRACH DIE KOPPLUNG.',64,RED);
+ s+=L(t,S[11],S[12],300,'BELOHNUNG NUR DORT.',76,WHITE)+L(t,S[11]+1.6,S[12],378,'AUCH NACH DER PAUSE.',62,GREEN);
+ s+=L(t,S[12],PAY,300,'UND WAS IST',96,WHITE)+L(t,S[12]+0.3,PAY,378,'DEINE GESCHICHTE?',70,BLUE);
+ if(t>=PAY&&t<S[14]){const o=env(t,PAY,S[14],0.001,0.25),zz=1.5-0.5*eb((t-PAY)/0.35);s+=`<g opacity="${o}" transform="translate(540,300) scale(${zz})">${txt(0,0,'AB HEUTE:',100,WHITE,900,1,'middle',1)}</g>`+L(t,PAY+0.4,S[14],378,'NUR NOCH DABEI.',72,GREEN);}
+ s+=L(t,S[14],S[15],300,'NICHT MEHR DISZIPLIN.',72,WHITE)+L(t,S[14]+1.4,S[15],378,'BESSERE KOPPLUNG.',70,GREEN);
+ s+=L(t,S[15],END,300,'UND AN FEIERTAGEN?',80,WHITE)+L(t,S[15]+1.2,END,378,'REGEL BLEIBT.',72,GREEN);
+ s+=cpill(t,S[6]+0.1,S[7]-0.05,'WAS WÄRE DEIN BÜNDEL?');
+ s+=SRC(t,S[1]+0.3,END,'Milkman, Minson & Volpp (2014), Management Science 60(2)','226 Teilnehmende · Uni-Fitnessstudio, USA');
+ s+=endCard(t,END,'SCHICK DAS','JEMANDEM, DER NIE','LUST AUF SPORT HAT.');
+ s+=brand();
+ document.getElementById('stage').innerHTML=s;
+ const fl=document.getElementById('flash');const g=env(t,PAY,PAY+0.7,0.001,0.6);fl.style.background=GREEN;fl.style.opacity=0.38*g;
+};
+render(0);
+</script></body></html>
