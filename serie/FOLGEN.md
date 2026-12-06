@@ -453,3 +453,4 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 > 06.12. 12:50 Kontrolle: TikTok 7716152090082544935 live · YouTube jVUfHG3JZHY · Instagram DgmwH3whFg7 – 3/3, keine Lücke.
 > 06.12. 18:32: „Verlorene Geldbörse“ live – YouTube qnz549p8dwY (vidIQ 6d8cf7c7) · Instagram DgnZUaruZHW (KI-Label) · TikTok vidIQ d1296b47 in Verarbeitung (Kontrolle 18:50). vidIQ-YouTube: 1 Upload heute übrig (21:00). Kommentare an Lukas geschickt.
 > 06.12. 18:50 Kontrolle: TikTok 7716244935011208487 live · YouTube qnz549p8dwY · Instagram DgnZUaruZHW – 3/3, keine Lücke.
+> 06.12. 21:0x: „Zeitung oder Buch: Wer lebt länger?“ (Ersatz-Video, uploadId 7e0a3aaf) – Instagram DgnqfjAP0wP (KI-Label) live · YouTube vidIQ 092ed0ed übermittelt, bei vidIQ noch in der Warteschlange (Kontrolle 21:20) · TikTok d84d68c4 in Verarbeitung. Verworfenes Freundschafts-Video NICHT gepostet. vidIQ-YouTube-Kontingent 3/3 verbraucht. tmp/2026-12-06_*.mp4 entfernt. Kommentare an Lukas geschickt.
