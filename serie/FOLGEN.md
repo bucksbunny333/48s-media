@@ -450,3 +450,4 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 - Absicherung: Slot-Erinnerungen 12:30/18:30/21:00 + Kontrollen 12:50/18:50/21:20 per send_later (trig_01TMWFQC…, trig_01AupwUL…, trig_01CxoaqJ…, trig_01UE7opk…, trig_01CdMfeE…, trig_01SENFJg…).
 
 > 06.12. 12:32: „Selbst gebaut oder gekauft?“ live – YouTube jVUfHG3JZHY (vidIQ 79eecd91, Veröffentlichen heute NICHT blockiert) · Instagram DgmwH3whFg7 (KI-Label) · TikTok vidIQ 9adc3bc1 completed (Video-ID noch nicht gemeldet, Kontrolle 12:50). vidIQ-YouTube: 2 Uploads heute übrig (18:30, 21:00). Kommentare an Lukas geschickt (kein Chrome).
+> 06.12. 12:50 Kontrolle: TikTok 7716152090082544935 live · YouTube jVUfHG3JZHY · Instagram DgmwH3whFg7 – 3/3, keine Lücke.
