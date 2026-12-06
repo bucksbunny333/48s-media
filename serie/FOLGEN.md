@@ -452,3 +452,4 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 > 06.12. 12:32: „Selbst gebaut oder gekauft?“ live – YouTube jVUfHG3JZHY (vidIQ 79eecd91, Veröffentlichen heute NICHT blockiert) · Instagram DgmwH3whFg7 (KI-Label) · TikTok vidIQ 9adc3bc1 completed (Video-ID noch nicht gemeldet, Kontrolle 12:50). vidIQ-YouTube: 2 Uploads heute übrig (18:30, 21:00). Kommentare an Lukas geschickt (kein Chrome).
 > 06.12. 12:50 Kontrolle: TikTok 7716152090082544935 live · YouTube jVUfHG3JZHY · Instagram DgmwH3whFg7 – 3/3, keine Lücke.
 > 06.12. 18:32: „Verlorene Geldbörse“ live – YouTube qnz549p8dwY (vidIQ 6d8cf7c7) · Instagram DgnZUaruZHW (KI-Label) · TikTok vidIQ d1296b47 in Verarbeitung (Kontrolle 18:50). vidIQ-YouTube: 1 Upload heute übrig (21:00). Kommentare an Lukas geschickt.
+> 06.12. 18:50 Kontrolle: TikTok 7716244935011208487 live · YouTube qnz549p8dwY · Instagram DgnZUaruZHW – 3/3, keine Lücke.
