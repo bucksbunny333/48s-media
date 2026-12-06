@@ -1,0 +1,163 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#000;font-family:Inter;color:#fff;overflow:hidden;position:relative}
+svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#flash{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920"></svg><div id="flash"></div>
+<script src="rig.js"></script><script src="poses.js"></script><script src="kit.js"></script><script src="h.js"></script><script src="k27.js"></script><script src="k29.js"></script><script src="d5.js"></script><script src="timing.js"></script>
+<script>
+// „Selbst gebaut oder gekauft?“ – Norton, Mochon & Ariely (2012), J. Consumer Psychology 22(3), 453–460
+window.DUR=60.0; const PAY=S[12], END=56.3; const HV=(location.hash||'#B').slice(1);
+const WOOD='#c8955a', WOOD2='#a8743e', WOOD3='#8a5a2b';
+// Box in 2.5D. parts: 0 boden,1 hinten,2 links,3 rechts,4 vorn,5 deckel – k[i] = 0..1 eingebaut
+function box(cx,by,w,h,k,col=WOOD,glow=0,o=1){const d=w*0.32,dy=d*0.55;let s=`<g opacity="${o}">`;
+ if(glow>0)s+=`<ellipse cx="${cx+d/2}" cy="${by-h/2}" rx="${w*0.95}" ry="${h*0.95}" fill="${GREEN}" opacity="${0.22*glow}"/>`;
+ const off=(i,dx,dy2)=>{const q=eb(cl(k[i]));return {q,tx:dx*(1-q),ty:dy2*(1-q)}};
+ const x0=cx-w/2,x1=cx+w/2;
+ // Schatten
+ s+=`<ellipse cx="${cx+d/2}" cy="${by+8}" rx="${w*0.7}" ry="${18}" fill="#000" opacity=".45"/>`;
+ let p=off(0,0,60);if(p.q>0)s+=`<g opacity="${cl(p.q*2)}" transform="translate(${p.tx},${p.ty})"><path d="M${x0},${by} L${x1},${by} L${x1+d},${by-dy} L${x0+d},${by-dy}Z" fill="${WOOD3}"/></g>`;
+ p=off(1,0,-140);if(p.q>0)s+=`<g opacity="${cl(p.q*2)}" transform="translate(${p.tx},${p.ty})"><rect x="${x0+d}" y="${by-dy-h}" width="${w}" height="${h}" fill="${WOOD3}"/></g>`;
+ p=off(2,-160,0);if(p.q>0)s+=`<g opacity="${cl(p.q*2)}" transform="translate(${p.tx},${p.ty})"><path d="M${x0},${by} L${x0+d},${by-dy} L${x0+d},${by-dy-h} L${x0},${by-h}Z" fill="${WOOD2}"/></g>`;
+ p=off(3,160,0);if(p.q>0)s+=`<g opacity="${cl(p.q*2)}" transform="translate(${p.tx},${p.ty})"><path d="M${x1},${by} L${x1+d},${by-dy} L${x1+d},${by-dy-h} L${x1},${by-h}Z" fill="${WOOD2}"/>${[0.25,0.75].map(f=>`<circle cx="${x1+d*0.5}" cy="${by-dy*0.5-h*f}" r="6" fill="#5a3a1a"/>`).join('')}</g>`;
+ p=off(4,0,170);if(p.q>0)s+=`<g opacity="${cl(p.q*2)}" transform="translate(${p.tx},${p.ty})"><rect x="${x0}" y="${by-h}" width="${w}" height="${h}" fill="${col}" stroke="${WOOD3}" stroke-width="4"/><rect x="${cx-w*0.18}" y="${by-h*0.62}" width="${w*0.36}" height="${h*0.16}" rx="${h*0.08}" fill="${WOOD3}"/>${[[x0+14,by-h+14],[x1-14,by-h+14],[x0+14,by-14],[x1-14,by-14]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="6" fill="#5a3a1a"/>`).join('')}</g>`;
+ p=off(5,0,-200);if(p.q>0)s+=`<g opacity="${cl(p.q*2)}" transform="translate(${p.tx},${p.ty})"><path d="M${x0},${by-h} L${x1},${by-h} L${x1+d},${by-h-dy} L${x0+d},${by-h-dy}Z" fill="#dcae74" stroke="${WOOD3}" stroke-width="3"/></g>`;
+ return s+'</g>';}
+function priceTag(x,y,val,col,o=1,sw=0){if(o<=0)return'';const r=Math.sin(sw)*8;return `<g opacity="${o}" transform="translate(${x},${y}) rotate(${r})"><line x1="0" y1="-70" x2="0" y2="-20" stroke="#cfd6e6" stroke-width="3"/><path d="M-70,-20 L70,-20 L70,40 L-70,40 Z" fill="${col}" rx="10"/><circle cx="0" cy="-8" r="6" fill="#05070c"/>${txt(0,30,val,40,'#05070c',900)}</g>`}
+function wrench(x,y,rot){return `<g transform="translate(${x},${y}) rotate(${rot})"><path d="M0,0 L0,-70 L38,-70" fill="none" stroke="#cfd6e6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>`}
+// Bauzustand Box B über die Zeit
+function kB(t){const one=[1,1,1,1,1,1];
+ if(t<S[1]){const c=(t%2.2)/2.2;return [1,1,1,cl((c-0.05)/0.25),cl((c-0.3)/0.25),cl((c-0.55)/0.25)].map((v,i)=>i<3?1:v);} // baut in Schleife
+ if(t<S[8])return one;
+ if(t<PAY){return [1,1,1,0.55,0,0];}
+ const q=cl((t-PAY)/0.6);return [1,1,1,0.55+0.45*q,q,cl((t-PAY-0.2)/0.5)];}
+function stageObj(t){if(t>=END)return'';let s='';const life=t>=S[10];
+ // Box A (gekauft) links, Box B rechts
+ const oA=t<S[10]?1:(1-cl((t-S[10])/0.5));
+ if(oA>0){s+=box(250,800,240,190,[1,1,1,1,1,1],WOOD,0,oA);
+  s+=tag(250,880,'GEKAUFT',BLUE,'#05070c',28,oA);
+  if(t>=S[3]+0.2&&t<S[10])s+=priceTag(210,560,'0,48 $',WHITE,cl((t-S[3]-0.2)/0.3),t*2);}
+ const bx=life?430:620, glow=t>=PAY?eo(cl((t-PAY)/0.5)):0;
+ const shake=(t>=S[7]&&t<S[8])?Math.sin(t*60)*4:0;
+ s+=`<g transform="translate(${shake},0)">`+box(bx,800,240,190,kB(t),t>=PAY?'#d6a96b':WOOD,glow)+'</g>';
+ const lab=life?(t>=PAY?'DEIN PROJEKT ✓':'DEIN PROJEKT'):(t>=S[8]?'HALB FERTIG':'SELBST GEBAUT');
+ s+=tag(bx,880,lab,t>=PAY?GREEN:(t>=S[8]?ORANGE:YEL),'#05070c',28);
+ // Preisschild B
+ if(t>=S[3]+0.5&&t<S[10]){const v=t>=S[9]?'0,59 $':(t>=S[8]?'?':'0,78 $');const c=t>=S[9]?RED:(t>=S[8]?'#8a93a3':GREEN);s+=priceTag(bx-40,560,v,c,cl((t-S[3]-0.5)/0.3),t*2+1);}
+ if(t>=PAY)s+=priceTag(bx-40,560,'✓ 1,46 $',GREEN,cl((t-PAY-0.3)/0.3),t*2);
+ // Ben
+ let pose=Object.assign({},P.stand,{torso:-10,headTilt:-14,lua:-60,lla:-40});let bxn=life?700:870,col='#cfd6e6',sc=0.52;
+ if(t<S[1]||(t>=S[11]&&t<PAY))pose=Object.assign({},P.reach,{lla:-20+Math.sin(t*12)*25});
+ if(t>=S[8]&&t<S[11])pose=Object.assign({},P.stand,{torso:-16,headTilt:-30,lua:-6,rua:6});
+ if(t>=PAY){pose=t<PAY+0.6?P.reach:P.cheer;col=YEL;}
+ s+=benAt(bxn,935,pose,sc,col,0,1,false);
+ if(t<S[1]||(t>=S[11]&&t<PAY))s+=wrench(bxn-95,700+Math.sin(t*12)*6,-30+Math.sin(t*12)*25);
+ // Gleichheitszeichen bei S1
+ if(t>=S[1]&&t<S[2]){const q=eb(cl((t-S[1]-0.2)/0.35));s+=`<g transform="translate(445,700) scale(${q})"><rect x="-38" y="-26" width="76" height="16" rx="8" fill="${YEL}"/><rect x="-38" y="10" width="76" height="16" rx="8" fill="${YEL}"/></g>`;}
+ if(t>=S[3]+0.6&&t<S[5]){const q=eb(cl((t-S[3]-0.6)/0.3));s+=`<g transform="translate(445,700) scale(${q})"><circle r="44" fill="${GREEN}"/>${txt(0,14,'<',56,'#05070c',900)}</g>`;}
+ return s;}
+// ---------- Panels
+function flatPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ for(let i=0;i<5;i++){const q=eb(cl((t-a-0.1-i*0.15)/0.3));s+=`<g opacity="${cl(q)}" transform="translate(${200},${1260-i*26}) rotate(${-3+i*1.5})"><rect x="-110" y="-22" width="220" height="44" rx="4" fill="${i%2?WOOD:WOOD2}" stroke="${WOOD3}" stroke-width="3"/></g>`;}
+ s+=`<g transform="translate(200,1080) rotate(${Math.sin(t*3)*10})">`+wrench(0,40,-30)+'</g>';
+ s+=txt(560,1130,countUp(t,a+0.2,1.2,52),110,YEL,900)+txt(560,1195,'MENSCHEN',38,WHITE,900)+txt(560,1250,'BAUEN ODER',30,'#cfd6e6',800)+txt(560,1290,'BEKOMMEN FERTIG',30,'#cfd6e6',800);
+ return s+'</g>';}
+function dollarBars(t,a,y0,items,max,o=1){let s=`<g opacity="${o}">`;items.forEach(([lab,v,c,d],i)=>{const q=eo(cl((t-a-d)/0.9));const y=y0+i*120;const w=560*v/max*q;
+ s+=`<g opacity="${cl(q*2)}">`+txt(95,y,lab,30,WHITE,900,1,'start')+`<rect x="95" y="${y+16}" width="560" height="52" rx="12" fill="#1a2030"/><rect x="95" y="${y+16}" width="${w}" height="52" rx="12" fill="${c}"/>`+txt(95+w+14,y+56,(v*q).toFixed(2).replace('.',',')+' $',34,WHITE,900,1,'start')+'</g>';});return s+'</g>';}
+function payPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1035,'SO VIEL WOLLTEN SIE ZAHLEN',30,'#cfd6e6',900);
+ s+=dollarBars(t,a,1090,[['NUR ANGESCHAUT',0.48,BLUE,0.1],['SELBST GEBAUT',0.78,GREEN,0.5]],0.9);
+ s+=stampT(t,a+1.5,b,'+63 %',GREEN,610,1370,80,-8,1.6);
+ return s+'</g>';}
+function heartPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1035,'WIE SEHR MAGST DU DIE BOX? (1–7)',30,'#cfd6e6',900);
+ const h=(x,v,c,lab,d)=>{const q=eo(cl((t-a-d)/0.8));const sc=0.6+0.9*(v/7)*q;return `<g transform="translate(${x},1200) scale(${sc})"><path d="M0,40 C-80,-20 -50,-90 0,-50 C50,-90 80,-20 0,40Z" fill="${c}"/></g>`+txt(x,1340,(v*q).toFixed(1).replace('.',','),48,WHITE,900)+txt(x,1385,lab,26,'#cfd6e6',900)};
+ s+=h(290,2.5,'#5c6b85','ANGESCHAUT',0.1)+h(640,3.8,RED,'SELBST GEBAUT',0.5);
+ return s+'</g>';}
+function crane(x,y,sc,col){return `<g transform="translate(${x},${y}) scale(${sc})"><path d="M-90,10 L0,-30 L90,10 L0,0Z" fill="${col}"/><path d="M0,-30 L-20,-90 L10,-20Z" fill="${col}" opacity=".85"/><path d="M60,0 L110,-60 L95,0Z" fill="${col}" opacity=".8"/><path d="M-60,0 L-100,-40 L-80,5Z" fill="${col}" opacity=".8"/><path d="M-90,10 L0,0 L0,30Z" fill="${col}" opacity=".7"/></g>`}
+function origamiPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1035,'GLEICHER PAPIERKRANICH – WAS IST ER WERT?',28,'#cfd6e6',900);
+ const q1=eb(cl((t-a-0.2)/0.35)),q2=eb(cl((t-a-1.6)/0.35));
+ s+=`<g opacity="${q1}">`+crane(270,1190,1.1,'#e5e9f2')+txt(270,1290,'FREMDE BIETEN',28,'#cfd6e6',900)+txt(270,1355,'5 CENT',60,RED,900)+'</g>';
+ s+=`<g opacity="${q2}">`+crane(650,1190,1.1,YEL)+txt(650,1290,'DER BASTLER',28,'#cfd6e6',900)+txt(650,1355,'23 CENT',60,GREEN,900)+'</g>';
+ s+=stampT(t,a+3.0,b,'FAST 5×',GREEN,465,1150,70,-8,1.6);
+ s+=txt(465,1075,'Profi-Origami: 27 Cent',24,'#8a93a3',800,cl((t-a-4.0)/0.3));
+ return s+'</g>';}
+function halfPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1035,'SO VIEL WOLLTEN SIE ZAHLEN',30,'#cfd6e6',900);
+ s+=dollarBars(t,a,1090,[['FERTIG GEBAUT',1.46,GREEN,0.1],['HALB FERTIG',0.59,RED,0.6]],1.6);
+ s+=stampT(t,a+1.6,b,'−60 %',RED,640,1365,80,-8,1.6);
+ return s+'</g>';}
+function projPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ const it=[['KURS',0.4],['TRAINING',0.25],['IDEE',0.1],['BUCH',0.55]];
+ it.forEach(([l,v],i)=>{const q=eb(cl((t-a-0.1-i*0.35)/0.35));const y=1050+i*82;s+=`<g opacity="${cl(q)}" transform="translate(${-40*(1-q)},0)">`+txt(110,y+30,l,34,WHITE,900,1,'start')+`<rect x="360" y="${y}" width="380" height="40" rx="10" fill="#1a2030"/><rect x="360" y="${y}" width="${380*v}" height="40" rx="10" fill="#5c6b85"/>`+txt(760,y+31,Math.round(v*100)+' %',28,'#8a93a3',900,1,'start')+'</g>';});
+ s+=stampT(t,a+2.0,b,'LIEGT RUM',ORANGE,465,1250,64,-10,1.6);
+ return s+'</g>';}
+function stepsPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ [['1','WAS IST FAST FERTIG?'],['2','NUR DER LETZTE SCHRITT'],['3','HEUTE: FERTIG ✓']].forEach(([n,l],i)=>{const q=eb(cl((t-a-0.2-i*0.7)/0.35));const y=1080+i*105;s+=`<g opacity="${cl(q)}" transform="translate(${-50*(1-q)},0)"><circle cx="140" cy="${y}" r="38" fill="${i===2?GREEN:'#2a3444'}"/>`+txt(140,y+14,n,40,i===2?'#05070c':WHITE,900)+txt(200,y+14,l,40,i===2?GREEN:WHITE,900,1,'start')+'</g>';});
+ return s+'</g>';}
+function vsPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;const q=eb(cl((t-a-0.1)/0.4));
+ s+=`<g transform="translate(465,1200) scale(${q})"><rect x="-370" y="-110" width="320" height="200" rx="26" fill="#0f2a17" stroke="${GREEN}" stroke-width="8"/>${txt(-210,-10,'FERTIG',56,GREEN,900)}${txt(-210,55,'✓',60,GREEN,900)}<rect x="50" y="-110" width="320" height="200" rx="26" fill="#0b0f16" stroke="#2a3444" stroke-width="5"/>${txt(210,-10,'PERFEKT',52,'#8a93a3',900)}${txt(210,55,'NIE',44,'#8a93a3',900)}${txt(0,20,'>',90,YEL,900)}</g>`;
+ return s+'</g>';}
+function groupPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1035,'ZWEI GRUPPEN, GLEICHE BOX',30,'#cfd6e6',900);
+ const qa=eo(cl((t-a-0.2)/1.2));s+=txt(100,1110,'GRUPPE 1',34,WHITE,900,1,'start')+`<rect x="100" y="1130" width="560" height="50" rx="12" fill="#1a2030"/><rect x="100" y="1130" width="${560*qa}" height="50" rx="12" fill="${GREEN}"/>`+(qa>0.98?txt(690,1170,'✓',50,GREEN,900,1,'start'):'');
+ const qb=t<S[8]?0.55*eo(cl((t-a-0.5)/1.2)):0.55;const stop=t>=S[8];
+ s+=txt(100,1260,'GRUPPE 2',34,WHITE,900,1,'start')+`<rect x="100" y="1280" width="560" height="50" rx="12" fill="#1a2030"/><rect x="100" y="1280" width="${560*qb}" height="50" rx="12" fill="${stop?ORANGE:GREEN}"/>`;
+ if(!stop)s+=txt(720,1322,'?',50,YEL,900,1,'start');else{const q=eb(cl((t-S[8]-0.2)/0.3));s+=`<g transform="translate(450,1305) scale(${q})"><polygon points="-40,-17 -17,-40 17,-40 40,-17 40,17 17,40 -17,40 -40,17" fill="${RED}"/>${txt(0,10,'STOPP',20,WHITE,900)}</g>`+txt(520,1390,'NICHT FERTIG BAUEN',28,ORANGE,900,cl((t-S[8]-0.5)/0.3));}
+ return s+'</g>';}
+function feelPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;const q=eo(cl((t-a-0.3)/1.4));
+ s+=txt(465,1060,'DEIN PROJEKT',40,WHITE,900)+`<rect x="115" y="1090" width="700" height="60" rx="14" fill="#1a2030"/><rect x="115" y="1090" width="${700*0.6}" height="60" rx="14" fill="#5c6b85"/>`+txt(465,1135,'60 % FERTIG',34,WHITE,900);
+ const v=Math.round(100-60*q);s+=txt(465,1250,'GEFÜHLT WERT:',34,'#cfd6e6',900)+txt(465,1345,v+' %',90,v<60?RED:WHITE,900);
+ s+=txt(465,1395,'(Schema)',22,'#8a93a3',700);
+ return s+'</g>';}
+// ---------- SFX
+window.SFXC=()=>{const c=[[0,'boom']];for(let k=0;k<2;k++){const b=k*2.2;c.push([b+0.6,'pop'],[b+1.15,'pop'],[b+1.7,'pop']);}
+ c.push([S[1],'whoosh'],[S[1]+0.3,'pop'],[S[2],'whoosh']);for(let i=0;i<5;i++)c.push([S[2]+0.15+i*0.15,'pop']);for(let i=0;i<10;i++)c.push([S[2]+0.3+i*0.1,'tick']);
+ c.push([S[3],'whoosh'],[S[3]+0.3,'tick'],[S[3]+0.7,'tick'],[S[3]+1.5,'boom'],[S[3]+1.55,'ding'],[S[4],'whoosh'],[S[4]+0.2,'pop'],[S[4]+0.6,'pop']);
+ c.push([S[5],'whoosh'],[S[5]+0.2,'pop'],[S[5]+1.6,'pop'],[S[5]+3.0,'boom'],[S[5]+3.05,'ding'],[S[6],'whoosh'],[S[6]+0.3,'pop']);
+ c.push([S[7],'whoosh'],[S[7]+0.2,'buzz']);for(let i=0;i<10;i++)c.push([S[7]+0.3+i*0.25,'tick']);
+ c.push([S[8],'whoosh'],[S[8]+0.3,'buzz'],[S[9],'whoosh'],[S[9]+0.6,'tick'],[S[9]+1.6,'boom'],[S[9]+1.65,'buzz'],[S[10],'whoosh'],[S[10]+0.3,'pop'],[S[11],'whoosh']);
+ for(let i=0;i<4;i++)c.push([S[11]+0.1+i*0.35,'pop']);c.push([S[11]+2.0,'boom']);for(let k=0;k<10;k++)c.push([E[11]+0.1+k*((PAY-E[11]-0.15)/10),'tick']);
+ c.push([PAY,'boom'],[PAY+0.05,'ding'],[PAY+0.2,'pop'],[PAY+0.4,'pop'],[S[13],'whoosh']);for(let i=0;i<3;i++)c.push([S[13]+0.2+i*0.7,'pop']);c.push([S[13]+1.6,'ding']);
+ c.push([S[14],'whoosh'],[S[14]+0.3,'boom'],[END,'whoosh'],[END+0.2,'pop'],[END+0.8,'ding']);return c;};
+// ---------- Render
+window.render=function(t){let s=bg((t>=S[7]&&t<PAY)?0.25:0,t>=PAY&&t<END?0.5:0);
+ s+=head();
+ const z=(HV==='B'&&t<S[1])?`translate(620,720) scale(${1.18-0.04*t}) translate(-620,-720)`:'';
+ s+=`<g transform="${z}">`+stageObj(t)+'</g>';
+ let cm={};if(t>=S[1]&&t<S[3])cm={badge:[null,['= GLEICH?',YEL]]};
+ if(t>=S[3]&&t<S[3]+0.8)cm={win:1};
+ if((HV!=='C'||t>0.8)&&t<S[2]+0.3)s+=cardsW(t,1170,[['GEKAUFT','FERTIG AUS DEM LADEN'],['SELBST GEBAUT','MIT EIGENEN HÄNDEN']],env(t,-1,S[2]+0.3,0.001,0.3),cm);
+ s+=panel(t,S[2],S[3])+flatPanel(t,S[2],S[3]);
+ s+=panel(t,S[3],S[4])+payPanel(t,S[3],S[4]);
+ s+=panel(t,S[4],S[5])+heartPanel(t,S[4],S[5]);
+ s+=panel(t,S[5],S[6])+origamiPanel(t,S[5],S[6]);
+ s+=shareTag(t,S[6]+0.05,S[7],'SCHICK DAS JEMANDEM,','DER AN ETWAS EIGENEM BAUT.',1190);
+ s+=panel(t,S[7],S[9])+groupPanel(t,S[7],S[9]);
+ s+=panel(t,S[10],S[11])+feelPanel(t,S[10],S[11]);
+ s+=panel(t,S[9],S[10])+halfPanel(t,S[9],S[10]);
+ s+=panel(t,S[11],PAY)+projPanel(t,S[11],PAY);
+ if(t>=PAY&&t<S[13])s+=cardsW(t,1170,[['HALB','FÜHLT SICH WERTLOS AN'],['FERTIG','IST WAS WERT']],env(t,PAY,S[13],0.2,0.25),{win:1});
+ s+=panel(t,S[13],S[14])+stepsPanel(t,S[13],S[14]);
+ s+=panel(t,S[14],END)+vsPanel(t,S[14],END);
+ s+=LH(t,-1,S[1],300,'SELBST GEBAUT ODER GEKAUFT:',70,WHITE)+LH(t,-1,S[1],378,'WELCHE BOX IST MEHR WERT?',64,YEL);
+ s+=L(t,S[1],S[2],300,'LOGISCH:',100,WHITE)+L(t,S[1]+0.5,S[2],378,'BEIDE GLEICH VIEL.',72,YEL);
+ s+=L(t,S[2],S[3],300,'FORSCHER TESTETEN',84,WHITE)+L(t,S[2]+0.4,S[3],378,'ECHTE IKEA-BOXEN.',70,YEL);
+ s+=L(t,S[3],S[4],300,'SELBST GEBAUT:',90,WHITE)+L(t,S[3]+0.4,S[4],378,'63 % MEHR GEBOTEN.',70,GREEN);
+ s+=L(t,S[4],S[5],300,'DIESELBE BOX.',90,WHITE)+L(t,S[4]+0.6,S[5],378,'NUR EIGENE HÄNDE.',70,YEL);
+ s+=L(t,S[5],S[6],300,'ORIGAMI?',100,WHITE)+L(t,S[5]+1.6,S[6],378,'NOCH KRASSER.',72,GREEN);
+ s+=L(t,S[6],S[7],300,'KENNST DU WEN,',90,WHITE)+L(t,S[6]+0.3,S[7],378,'DER GERADE BAUT?',70,YEL);
+ s+=L(t,S[7],S[8],300,'ABER DANN …',100,WHITE)+L(t,S[7]+0.6,S[8],378,'DER TEIL, DER UMHAUT.',62,RED);
+ s+=L(t,S[8],S[9],300,'EINE GRUPPE DURFTE',80,WHITE)+L(t,S[8]+0.4,S[9],378,'NICHT FERTIG BAUEN.',66,ORANGE);
+ s+=L(t,S[9],S[10],300,'HALB FERTIG:',96,WHITE)+L(t,S[9]+0.5,S[10],378,'WENIGER ALS DIE HÄLFTE.',58,RED);
+ s+=L(t,S[10],S[11],300,'DESHALB FÜHLT SICH',82,WHITE)+L(t,S[10]+0.4,S[11],378,'DEIN PROJEKT WERTLOS AN.',58,RED);
+ s+=L(t,S[11],PAY,300,'ANGEFANGEN …',96,WHITE)+L(t,S[11]+0.6,PAY,378,'UND LIEGEN GELASSEN.',66,ORANGE);
+ if(t>=PAY&&t<S[13]){const o=env(t,PAY,S[13],0.001,0.25),zz=1.5-0.5*eb((t-PAY)/0.35);s+=`<g opacity="${o}" transform="translate(540,300) scale(${zz})">${txt(0,0,'NICHT WERTLOS.',96,WHITE,900,1,'middle',1)}</g>`+L(t,PAY+0.9,S[13],378,'NUR NICHT FERTIG.',72,GREEN);}
+ s+=L(t,S[13],S[14],300,'EINE SACHE.',100,WHITE)+L(t,S[13]+0.4,S[14],378,'HEUTE ZU ENDE BAUEN.',64,GREEN);
+ s+=L(t,S[14],END,300,'FERTIG',110,GREEN)+L(t,S[14]+0.4,END,378,'SCHLÄGT PERFEKT.',72,WHITE);
+ s+=cpill(t,S[5]+0.4,S[6]-0.1,'WAS LIEGT BEI DIR HALB FERTIG RUM?');
+ s+=SRC(t,S[2],END,'Norton, Mochon & Ariely (2012), J. Consumer Psychology 22(3)','Studien 1A/1B/3 · N = 52 / 106 / 39 · Werte = Zahlungsbereitschaft');
+ s+=endCard(t,END,'SCHICK DAS','JEMANDEM MIT','HALBFERTIGEM PROJEKT.');
+ s+=brand();
+ document.getElementById('stage').innerHTML=s;
+ const fl=document.getElementById('flash');const g=env(t,PAY,PAY+0.7,0.001,0.6);fl.style.background=GREEN;fl.style.opacity=0.38*g;
+};
+render(0);
+</script></body></html>

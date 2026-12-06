@@ -1,0 +1,151 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#000;font-family:Inter;color:#fff;overflow:hidden;position:relative}
+svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#flash{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920"></svg><div id="flash"></div>
+<script src="rig.js"></script><script src="poses.js"></script><script src="kit.js"></script><script src="h.js"></script><script src="k27.js"></script><script src="k29.js"></script><script src="d5.js"></script><script src="timing.js"></script>
+<script>
+// „Verlorene Geldbörse: mit Geld oder ohne?“ – Cohn, Maréchal, Tannenbaum & Zünd (2019), Science 365(6448), 70–73
+window.DUR=61.0; const PAY=S[13], END=57.6; const HV=(location.hash||'#B').slice(1);
+const LEA='#8a5530', LEA2='#6b3f22', BILL='#6fbf73';
+function bill(x,y,rot,sc=1){return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${sc})"><rect x="-60" y="-30" width="120" height="60" rx="6" fill="${BILL}" stroke="#2f6b35" stroke-width="3"/><circle r="16" fill="none" stroke="#2f6b35" stroke-width="3"/>${txt(0,7,'$',20,'#2f6b35',900)}</g>`}
+function wallet(x,y,sc,money,t,card=true,lab=''){let s=`<g transform="translate(${x},${y}) scale(${sc})">`;
+ const n=money;for(let i=0;i<n;i++){const fl=Math.sin(t*5+i*1.7)*6;s+=bill(-40+i*22,-78-i*6+fl*0.3,-14+i*9+fl,1);}
+ if(card)s+=`<g transform="translate(70,-70) rotate(12)"><rect x="-45" y="-28" width="90" height="56" rx="6" fill="${WHITE}"/>${txt(0,10,'@',30,'#2a3444',900)}</g>`;
+ s+=`<rect x="-120" y="-80" width="240" height="160" rx="22" fill="${LEA}"/><rect x="-108" y="-68" width="216" height="136" rx="16" fill="none" stroke="#c98d5a" stroke-width="3" stroke-dasharray="8 7"/><path d="M-120,-10 L120,-10" stroke="${LEA2}" stroke-width="10"/><rect x="60" y="-26" width="60" height="34" rx="10" fill="${LEA2}"/><circle cx="96" cy="-9" r="7" fill="#d9b26a"/>`;
+ if(lab)s+=txt(0,50,lab,30,'#f2d2b0',900);
+ return s+'</g>';}
+function counter(){return `<rect x="45" y="835" width="990" height="26" rx="8" fill="#b07a45"/><rect x="65" y="861" width="950" height="80" fill="#6b4524"/><g transform="translate(150,822)"><path d="M-30,0 Q0,-48 30,0Z" fill="#d9b26a"/><rect x="-36" y="-2" width="72" height="8" rx="3" fill="#a07a3a"/><circle cy="-50" r="6" fill="#d9b26a"/></g>`}
+function stageObj(t){if(t>=END)return'';let s=counter();
+ const drop=120*(1-eb(cl(t/0.55)));
+ // Wallet A (ohne) / B (mit)
+ let mB=t<S[6]?3:6; if(t>=S[8]&&t<S[10])mB=6; if(t>=S[10]&&t<PAY)mB=6;
+ const pulse=(t>=S[2]&&t<S[3])?0:0;
+ const a1=t>=S[4]&&t<S[7], b1=t>=S[5]&&t<S[7];
+ s+=wallet(290,740-drop,1.25,0,t,true,'');
+ s+=wallet(650,740-drop*1.2,1.25,mB,t,true,'');
+ s+=tag(290,900,'OHNE GELD',BLUE,'#05070c',28)+tag(650,900,t>=S[6]&&t<S[8]?'~ 94 $':'MIT GELD',GREEN,'#05070c',28);
+ if(a1)s+=stampT(t,S[4]+0.6,S[7],'40 %',ORANGE,290,560,60,-10,1.6);
+ if(b1)s+=stampT(t,S[5]+0.4,S[7],t>=S[6]?'72 %':'51 %',GREEN,650,520,60,-10,1.6);
+ // Gier-Tag bei S1
+ if(t>=S[1]&&t<S[2]){const q=eb(cl((t-S[1]-1.2)/0.3));s+=`<g transform="translate(650,520) scale(${q})">`+bubble(0,0,'GIER?',RED,1,1.2,WHITE)+'</g>';}
+ // Ben
+ let pose=Object.assign({},P.stand,{torso:-6,headTilt:-10});let bx=930,col='#cfd6e6';
+ if(t<S[1])pose=Object.assign({},P.stand,{torso:-4,headTilt:-25,lua:-40,lla:-60});
+ if(t>=S[3]&&t<S[4]){pose=P.reach;bx=930-60*eo(cl((t-S[3])/0.8));}
+ if(t>=S[10]&&t<S[12])pose=Object.assign({},P.stand,{torso:-14,headTilt:-30,lua:-8,rua:8});
+ if(t>=S[12]&&t<PAY){pose=P.reach;bx=900+Math.sin(t*6)*3;}
+ if(t>=PAY){pose=t<PAY+0.6?P.reach:P.cheer;col=YEL;}
+ s+=benAt(bx,1000-60,pose,0.5,col,0,1,false);
+ if(t>=S[3]+0.5&&t<S[4]){s+=bubble(830,560,'HAB ICH GEFUNDEN!',WHITE,cl((t-S[3]-0.5)/0.2),0.75);}
+ if(t>=PAY+0.3){s+=bubble(830,500,'DANKE!',GREEN,cl((t-PAY-0.3)/0.2),1.1);}
+ return s;}
+// ---------- Panels
+function globePanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;const cx=260,cy=1200,r=150;
+ s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#0e2240" stroke="${BLUE}" stroke-width="5"/>`;
+ for(let i=-2;i<=2;i++)s+=`<ellipse cx="${cx}" cy="${cy}" rx="${Math.abs(Math.cos((i*30+t*20)*Math.PI/180))*r}" ry="${r}" fill="none" stroke="#2f5a92" stroke-width="2"/>`;
+ for(let i=1;i<4;i++)s+=`<line x1="${cx-Math.sqrt(r*r-(i*40-80)**2)}" y1="${cy+i*40-80}" x2="${cx+Math.sqrt(r*r-(i*40-80)**2)}" y2="${cy+i*40-80}" stroke="#2f5a92" stroke-width="2"/>`;
+ const pts=[[-90,-60],[-40,-100],[30,-80],[80,-30],[110,20],[60,60],[-20,40],[-100,20],[-60,90],[20,110],[90,-90],[-120,-20],[0,-20],[50,10],[-30,-50],[100,80]];
+ pts.forEach(([dx,dy],i)=>{const q=eb(cl((t-a-0.2-i*0.12)/0.25));if(q>0)s+=`<circle cx="${cx+dx}" cy="${cy+dy}" r="${9*q}" fill="${YEL}"/>`;});
+ s+=txt(640,1150,fmt(countUp(t,a+0.2,2.2,17303)),96,YEL,900)+txt(640,1210,'GELDBÖRSEN',36,WHITE,900)+txt(640,1270,'355 STÄDTE',30,'#cfd6e6',900)+txt(640,1312,'40 LÄNDER',30,'#cfd6e6',900);
+ return s+'</g>';}
+function insidePanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1035,'WAS DRIN WAR:',30,'#cfd6e6',900);
+ const it=[['VISITENKARTE','@ E-MAIL',WHITE],['EINKAUFSZETTEL','',WHITE],['GELD?','JE NACH TEST',BILL]];
+ it.forEach(([l1,l2,c],i)=>{const q=eb(cl((t-a-0.3-i*0.6)/0.35));const x=190+i*275;s+=`<g opacity="${cl(q)}" transform="translate(${x},1200) scale(${0.6+0.4*q}) rotate(${-6+i*6})"><rect x="-110" y="-90" width="220" height="150" rx="14" fill="${c}"/>`+txt(0,-25,i===0?'@':(i===1?'≡':'$'),60,'#2a3444',900)+txt(0,40,l1,24,'#2a3444',900)+'</g>'+(l2?txt(x,1330,l2,24,'#cfd6e6',900,cl(q)):'');});
+ s+=txt(465,1395,'Einziger Weg zurück: E-Mail an den Besitzer',24,'#8a93a3',800,cl((t-a-2.2)/0.3));
+ return s+'</g>';}
+function mailIcon(x,y,on,sc=1){return `<g transform="translate(${x},${y}) scale(${sc})"><rect x="-26" y="-18" width="52" height="36" rx="5" fill="${on?GREEN:'#1a2030'}" stroke="${on?GREEN:'#2a3444'}" stroke-width="3"/><path d="M-26,-18 L0,4 L26,-18" fill="none" stroke="${on?'#05070c':'#2a3444'}" stroke-width="3"/></g>`}
+function mailPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1030,'VON 10 FINDERN SCHREIBEN ZURÜCK …',28,'#cfd6e6',900);
+ const rows=[['OHNE GELD',4,S[4],BLUE,'40 %'],['MIT ~13 $',5.1,S[5],GREEN,'51 %'],['MIT 94 $ *',7.2,S[6],GREEN,'72 %']];
+ rows.forEach(([l,n,t0,c,p],r)=>{if(t<t0)return;const y=1100+r*95;const q=cl((t-t0)/0.25);s+=`<g opacity="${q}">`+txt(90,y+10,l,26,WHITE,900,1,'start');
+  for(let i=0;i<10;i++){const on=i<Math.floor(n)&&t>=t0+0.3+i*0.12;s+=mailIcon(290+i*52,y,on,0.85);}
+  s+=txt(840,y+12,p,34,r===0?ORANGE:GREEN,900,1,'end',0)+'</g>';});
+ if(t>=S[6])s+=txt(465,1395,'* 100-$-Test: USA, UK, Polen',22,'#8a93a3',800,cl((t-S[6]-0.5)/0.3));
+ return s+'</g>';}
+function moneyPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ for(let i=0;i<6;i++){const q=eo(cl((t-a-0.2-i*0.18)/0.4));s+=bill(200+i*14,1260-140*(1-q)-i*8,-10+i*5,1.1);}
+ const v=98*eo(cl((t-a-0.4)/1.4));s+=txt(600,1200,'ÜBER '+Math.round(v)+' %',80,GREEN,900)+txt(600,1260,'DES GELDES',34,WHITE,900)+txt(600,1305,'WAR NOCH DRIN',34,WHITE,900);
+ return s+'</g>';}
+function chartPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1030,'ZURÜCK – GETIPPT VS. ECHT',30,'#cfd6e6',900);
+ const X=[180,465,750],Y=v=>1335-(v-40)*6;const pred=[73,65,55],real=[46,61,72];
+ s+=`<line x1="120" y1="1360" x2="810" y2="1360" stroke="#2a3444" stroke-width="3"/>`+['0 $','13 $','94 $'].map((l,i)=>txt(X[i],1405,l,26,'#cfd6e6',900)).join('');
+ const line=(vals,c,t0,lab)=>{const q=eo(cl((t-t0)/1.0));let d='';vals.forEach((v,i)=>{const k=cl(q*2-i*0.5);if(i===0||k>0){const x=X[i-1]!==undefined&&i>0?X[i-1]+(X[i]-X[i-1])*cl(k*2):X[0];const yv=i>0?Y(vals[i-1])+(Y(v)-Y(vals[i-1]))*cl(k*2):Y(v);d+=(i?'L':'M')+x+','+yv;}});
+  let r=`<path d="${d}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;vals.forEach((v,i)=>{if(q>i*0.45)r+=`<circle cx="${X[i]}" cy="${Y(v)}" r="12" fill="${c}"/>`+txt(X[i],c===RED?Y(v)-24:Y(v)+46,v+' %',28,c,900);});return r+txt(X[2]+40,Y(vals[2])+10,lab,26,c,900,cl(q*2-1),'start');};
+ s+=line(pred,RED,a+0.2,'');s+=line(real,GREEN,a+1.3,'');
+ s+=tag(320,1090,'GETIPPT',RED,'#05070c',24,cl((t-a-0.4)/0.3))+tag(610,1090,'ECHT',GREEN,'#05070c',24,cl((t-a-1.6)/0.3));
+ return s+'</g>';}
+function mirrorPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ s+=`<ellipse cx="300" cy="1200" rx="140" ry="175" fill="#0b1726" stroke="#cfd6e6" stroke-width="10"/>`;
+ s+=`<circle cx="300" cy="1170" r="70" fill="none" stroke="${WHITE}" stroke-width="10"/><line x1="300" y1="1240" x2="300" y2="1340" stroke="${WHITE}" stroke-width="10"/>`;
+ const m=eb(cl((t-a-0.6)/0.4));s+=`<g opacity="${m}"><rect x="222" y="1148" width="156" height="34" rx="16" fill="#05070c"/><circle cx="270" cy="1165" r="9" fill="${WHITE}"/><circle cx="330" cy="1165" r="9" fill="${WHITE}"/></g>`;
+ s+=txt(640,1170,'GELD BEHALTEN',36,WHITE,900,cl((t-a-0.2)/0.3))+txt(640,1240,'= STEHLEN?',56,RED,900,cl((t-a-0.9)/0.3));
+ if(t>=S[11]){const q=eb(cl((t-S[11]-0.2)/0.3));s+=xmark(300,1170,90*q,q)+txt(640,1320,'NEIN, DANKE.',40,GREEN,900,cl((t-S[11]-0.6)/0.3));}
+ s+=txt(640,1390,'So erklären es die Forscher',24,'#8a93a3',800);
+ return s+'</g>';}
+function crowdPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;const g=t>=PAY?eo(cl((t-PAY)/0.6)):0;
+ for(let i=0;i<10;i++){const x=125+(i%5)*170,y=1130+Math.floor(i/5)*150;const q=eb(cl((t-a-0.1-i*0.06)/0.3));s+=minifig(x,y+20,g>0.5?GREEN:'#8a93a3',1.7*q);
+  if(g<0.5)s+=txt(x+40,y-40,'?',44,RED,900,cl(q)*(1-g*2));else s+=`<g transform="translate(${x+40},${y-50}) scale(${0.5*eb(cl((t-PAY-i*0.05)/0.3))})"><path d="M0,40 C-80,-20 -50,-90 0,-50 C50,-90 80,-20 0,40Z" fill="${GREEN}"/></g>`;}
+ return s+'</g>';}
+function stepsPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ [['1','FRAG UM HILFE'],['2','VERTRAU EINEM FREMDEN'],['3','GIB EINE CHANCE']].forEach(([n,l],i)=>{const q=eb(cl((t-a-0.2-i*1.2)/0.35));const y=1080+i*105;s+=`<g opacity="${cl(q)}" transform="translate(${-50*(1-q)},0)"><circle cx="140" cy="${y}" r="38" fill="${GREEN}"/>`+txt(140,y+14,n,40,'#05070c',900)+txt(200,y+14,l,42,WHITE,900,1,'start')+'</g>';});
+ return s+'</g>';}
+function endPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;const q=eb(cl((t-a-0.1)/0.4));
+ s+=`<g transform="translate(465,1170) scale(${q})">`+wallet(0,0,1.1,0,t,false,'')+`<path d="M0,40 C-80,-20 -50,-90 0,-50 C50,-90 80,-20 0,40Z" transform="translate(0,-10) scale(.8)" fill="${GREEN}"/></g>`;
+ s+=txt(465,1360,'EHRLICHER ALS GEDACHT',44,GREEN,900,cl((t-a-0.5)/0.3));
+ return s+'</g>';}
+// ---------- SFX
+window.SFXC=()=>{const c=[[0,'whoosh'],[0.45,'boom'],[0.55,'pop']];
+ c.push([S[1],'whoosh'],[S[1]+1.2,'buzz'],[S[2],'whoosh']);for(let i=0;i<16;i++)c.push([S[2]+0.2+i*0.12,'pop']);
+ c.push([S[3],'whoosh'],[S[3]+0.5,'ding']);for(let i=0;i<3;i++)c.push([S[3]+0.3+i*0.6,'pop']);
+ c.push([S[4],'whoosh']);for(let i=0;i<4;i++)c.push([S[4]+0.3+i*0.12,'tick']);c.push([S[4]+0.6,'buzz']);
+ c.push([S[5],'whoosh']);for(let i=0;i<5;i++)c.push([S[5]+0.3+i*0.12,'tick']);c.push([S[5]+0.45,'ding']);
+ c.push([S[6],'whoosh']);for(let i=0;i<7;i++)c.push([S[6]+0.3+i*0.12,'tick']);c.push([S[6]+0.45,'boom'],[S[6]+0.5,'ding']);
+ c.push([S[7],'whoosh'],[S[7]+0.3,'pop'],[S[8],'whoosh']);for(let i=0;i<6;i++)c.push([S[8]+0.2+i*0.18,'tick']);c.push([S[8]+1.6,'ding']);
+ c.push([S[9],'whoosh'],[S[9]+0.4,'buzz'],[S[9]+1.5,'ding'],[S[10],'whoosh'],[S[10]+0.6,'pop'],[S[10]+0.9,'buzz'],[S[11],'whoosh'],[S[11]+0.2,'boom']);
+ c.push([S[12],'whoosh']);for(let i=0;i<10;i++)c.push([S[12]+0.1+i*0.06,'pop']);for(let k=0;k<12;k++)c.push([E[12]+0.05+k*((PAY-E[12]-0.1)/12),'tick']);
+ c.push([PAY,'boom'],[PAY+0.05,'ding'],[PAY+0.3,'pop'],[S[14],'whoosh']);for(let i=0;i<3;i++)c.push([S[14]+0.2+i*1.2,'pop']);
+ c.push([S[15],'whoosh'],[S[15]+0.3,'ding'],[END,'whoosh'],[END+0.2,'pop'],[END+0.8,'ding']);return c;};
+// ---------- Render
+window.render=function(t){let s=bg((t>=S[9]&&t<PAY)?0.22:0,t>=PAY&&t<END?0.5:0);
+ s+=head();
+ const z=(HV==='B'&&t<S[1])?`translate(480,760) scale(${1.15-0.03*t}) translate(-480,-760)`:'';
+ s+=`<g transform="${z}">`+stageObj(t)+'</g>';
+ let cm={};if(t>=S[1]&&t<S[2])cm={badge:[['FAST JEDER',YEL],null]};
+ if((HV!=='C'||t>0.8)&&t<S[2]+0.3)s+=cardsW(t,1170,[['OHNE GELD','NUR KARTE DRIN'],['MIT GELD','KARTE + ~13 $']],env(t,-1,S[2]+0.3,0.001,0.3),cm);
+ s+=panel(t,S[2],S[3])+globePanel(t,S[2],S[3]);
+ s+=panel(t,S[3],S[4])+insidePanel(t,S[3],S[4]);
+ s+=panel(t,S[4],S[7])+mailPanel(t,S[4],S[7]);
+ s+=shareTag(t,S[7]+0.05,S[8],'SCHICK DAS JEMANDEM,','DER DENKT, MENSCHEN SIND SCHLECHT.',1190);
+ s+=panel(t,S[8],S[9])+moneyPanel(t,S[8],S[9]);
+ s+=panel(t,S[9],S[10])+chartPanel(t,S[9],S[10]);
+ s+=panel(t,S[10],S[12])+mirrorPanel(t,S[10],S[12]);
+ s+=panel(t,S[12],S[14])+crowdPanel(t,S[12],S[14]);
+ s+=panel(t,S[14],S[15])+stepsPanel(t,S[14],S[15]);
+ s+=panel(t,S[15],END)+endPanel(t,S[15],END);
+ s+=LH(t,-1,S[1],300,'VERLORENE GELDBÖRSE:',78,WHITE)+LH(t,-1,S[1],378,'WELCHE KOMMT EHER ZURÜCK?',62,YEL);
+ s+=L(t,S[1],S[2],300,'FAST JEDER TIPPT:',86,WHITE)+L(t,S[1]+0.5,S[2],378,'OHNE. GELD MACHT GIERIG.',58,RED);
+ s+=L(t,S[2],S[3],300,'FORSCHER TESTETEN',84,WHITE)+L(t,S[2]+0.4,S[3],378,'IN 40 LÄNDERN.',72,YEL);
+ s+=L(t,S[3],S[4],300,'AM EMPFANG ABGEGEBEN:',72,WHITE)+L(t,S[3]+0.5,S[4],378,'„HAB ICH GEFUNDEN.“',66,YEL);
+ s+=L(t,S[4],S[5],300,'OHNE GELD:',100,WHITE)+L(t,S[4]+0.4,S[5],378,'4 VON 10 MELDEN SICH.',64,ORANGE);
+ s+=L(t,S[5],S[6],300,'MIT GELD:',100,WHITE)+L(t,S[5]+0.3,S[6],378,'MEHR ALS DIE HÄLFTE.',66,GREEN);
+ s+=L(t,S[6],S[7],300,'FAST 100 $ DRIN:',90,WHITE)+L(t,S[6]+0.4,S[7],378,'7 VON 10!',84,GREEN);
+ s+=L(t,S[7],S[8],300,'KENNST DU WEN,',90,WHITE)+L(t,S[7]+0.3,S[8],378,'DER NIEMANDEM TRAUT?',64,YEL);
+ s+=L(t,S[8],S[9],300,'UND DAS GELD?',96,WHITE)+L(t,S[8]+1.0,S[9],378,'NOCH DRIN.',80,GREEN);
+ s+=L(t,S[9],S[10],300,'2 VON 3 BEFRAGTEN',84,WHITE)+L(t,S[9]+0.5,S[10],378,'TIPPTEN DAS GEGENTEIL.',60,RED);
+ s+=L(t,S[10],S[11],300,'WARUM?',110,WHITE)+L(t,S[10]+1.0,S[11],378,'BEHALTEN = STEHLEN.',66,RED);
+ s+=L(t,S[11],S[12],300,'NIEMAND WILL',96,WHITE)+L(t,S[11]+0.3,S[12],378,'EIN DIEB SEIN.',76,YEL);
+ s+=L(t,S[12],PAY,300,'WIR HALTEN ANDERE',84,WHITE)+L(t,S[12]+0.6,PAY,378,'FÜR SCHLECHTER.',72,RED);
+ if(t>=PAY&&t<S[14]){const o=env(t,PAY,S[14],0.001,0.25),zz=1.5-0.5*eb((t-PAY)/0.35);s+=`<g opacity="${o}" transform="translate(540,300) scale(${zz})">${txt(0,0,'DIE MEISTEN SIND',90,WHITE,900,1,'middle',1)}</g>`+L(t,PAY+0.6,S[14],378,'BESSER, ALS DU DENKST.',62,GREEN);}
+ s+=L(t,S[14],S[15],300,'HEUTE:',110,WHITE)+L(t,S[14]+0.4,S[15],378,'GIB JEMANDEM EINE CHANCE.',56,GREEN);
+ s+=L(t,S[15],END,300,'DIE WELT IST',100,WHITE)+L(t,S[15]+0.4,END,378,'EHRLICHER, ALS SIE WIRKT.',58,GREEN);
+ s+=cpill(t,S[5]+0.2,S[6]-0.05,'HÄTTEST DU SIE ZURÜCKGEGEBEN?');
+ s+=SRC(t,S[2],END,'Cohn, Maréchal, Tannenbaum & Zünd (2019), Science 365(6448)','17.303 Geldbörsen · 355 Städte · 40 Länder · Umfrage USA n = 299');
+ s+=endCard(t,END,'SCHICK DAS','JEMANDEM, DER DENKT,','DIE WELT IST SCHLECHT.');
+ s+=brand();
+ document.getElementById('stage').innerHTML=s;
+ const fl=document.getElementById('flash');const g=env(t,PAY,PAY+0.7,0.001,0.6);fl.style.background=GREEN;fl.style.opacity=0.38*g;
+};
+render(0);
+</script></body></html>

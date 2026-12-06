@@ -1,0 +1,149 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#000;font-family:Inter;color:#fff;overflow:hidden;position:relative}
+svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#flash{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920"></svg><div id="flash"></div>
+<script src="rig.js"></script><script src="poses.js"></script><script src="kit.js"></script><script src="h.js"></script><script src="k27.js"></script><script src="k29.js"></script><script src="d5.js"></script><script src="timing.js"></script>
+<script>
+// „Wie viele Stunden bis zum Freund?“ – Hall (2019), J. Social and Personal Relationships 36(4), 1278–1296
+window.DUR=61.0; const PAY=S[13], END=57.7; const HV=(location.hash||'#A').slice(1);
+const WOOD='#c8955a';const HX=h=>110+h*3.9; const PY=860;
+// Stunden über die Zeit
+function hours(t){
+ if(t<S[1])return (t*37)%60; // rattert
+ if(t<S[2])return 10;
+ if(t<S[3])return 10;
+ if(t<S[4])return 10+40*eio(cl((t-S[3]-0.3)/2.2));
+ if(t<S[5])return 50+40*eio(cl((t-S[4]-0.2)/2.0));
+ if(t<S[8])return 90+110*eio(cl((t-S[5]-0.2)/2.6));
+ if(t<S[12])return 200;
+ if(t<PAY)return 200;
+ return 200;}
+function flag(x,lab,h,on,o=1){return `<g opacity="${o}"><line x1="${x}" y1="${PY}" x2="${x}" y2="${PY-110}" stroke="${on?GREEN:'#5c6b85'}" stroke-width="6"/><path d="M${x},${PY-110} L${x+70},${PY-90} L${x},${PY-70}Z" fill="${on?GREEN:'#5c6b85'}"/>`+txt(x,PY+52,h,30,on?GREEN:'#cfd6e6',900)+txt(x,PY+86,lab,24,on?GREEN:'#8a93a3',900)+'</g>'}
+function stageObj(t){if(t>=END)return'';let s='';const h=hours(t);const lonely=t>=S[12]&&t<PAY;
+ // Weg
+ s+=`<path d="M${HX(0)},${PY} C${HX(40)},${PY-40} ${HX(80)},${PY+30} ${HX(120)},${PY} S${HX(180)},${PY-20} ${HX(205)},${PY}" fill="none" stroke="#2a3444" stroke-width="26" stroke-linecap="round"/>`;
+ const shown=(t>=S[1]?Math.min(h,200):0);
+ if(t>=S[1]){const hh=lonely?30:shown;s+=`<path d="M${HX(0)},${PY} L${HX(hh)},${PY}" fill="none" stroke="${lonely?'#5c6b85':GREEN}" stroke-width="10" stroke-linecap="round" opacity=".9"/>`;}
+ s+=flag(HX(0),'FREMD','0 h',false);
+ if(t<S[3]&&t>=S[1]){s+=`<line x1="${HX(10)}" y1="${PY}" x2="${HX(10)}" y2="${PY-90}" stroke="${YEL}" stroke-width="6"/>`+txt(HX(10)+50,PY-100,'10 h?',30,YEL,900);}
+ s+=flag(HX(50),'KUMPEL','50 h',h>=49.5&&t>=S[3],t>=S[3]?1:0.25);
+ s+=flag(HX(90),'FREUND','90 h',h>=89.5&&t>=S[4],t>=S[4]?1:0.25);
+ s+=flag(HX(200),'ENG','200 h',h>=199&&t>=S[5],t>=S[5]?1:0.25);
+ // Figuren
+ const hp=lonely?30:Math.min(t<S[1]?0:h,200);const x=HX(hp)-30;
+ let pA=(t<S[1])?Object.assign({},P.stand,{rua:-150,rla:-20}):((t>=S[3]&&t<S[6])||(t>=S[9]&&t<S[10])?(Math.floor(t*4)%2?P.walkA:P.walkB):P.stand);
+ if(t>=PAY)pA=P.cheer;
+ let colA=t>=PAY?YEL:'#cfd6e6';
+ s+=benAt(x+(t<S[1]?60:0),PY-14,pA,0.52,colA,0,1,false);
+ if(!lonely){const fx=x+70+(t<S[1]?120:0);s+=benAt(fx,PY-14,t>=PAY?P.cheer:pA,0.52,t>=PAY?GREEN:(t<S[3]?'#5c6b85':BLUE),0,1,true);
+  if(t<S[1])s+=txt(fx+10,PY-250,'?',56,'#8a93a3',900);}
+ else s+=txt(x+80,PY-230,'…',60,'#8a93a3',900);
+ if(t>=PAY){for(let i=0;i<3;i++){const q=cl((t-PAY-i*0.25)/1.2);s+=`<g opacity="${1-q}" transform="translate(${x+50+i*30},${PY-260-q*80}) scale(.4)"><path d="M0,40 C-80,-20 -50,-90 0,-50 C50,-90 80,-20 0,40Z" fill="${GREEN}"/></g>`;}}
+ // Stundenzähler
+ const cnt=t<S[1]?Math.floor(h):Math.round(lonely?30:h);const ccol=t<S[1]?WHITE:(t>=S[8]&&t<S[9]?'#8a93a3':(lonely?'#8a93a3':GREEN));
+ s+=`<rect x="210" y="432" width="660" height="130" rx="28" fill="#0b0f16" stroke="${ccol}" stroke-width="6"/>`+txt(540,522,(t>=S[5]&&h>199&&!lonely?'200+':cnt)+' STUNDEN',66,ccol,900);
+ s+=txt(540,600,'GEMEINSAME ZEIT',26,'#8a93a3',900);
+ return s;}
+// ---------- Panels
+function movePanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ for(let i=0;i<3;i++){const q=eb(cl((t-a-0.1-i*0.2)/0.3));s+=`<g opacity="${cl(q)}" transform="translate(${170+i*40},${1300-i*70-30*(1-q)})"><rect x="-80" y="-60" width="160" height="120" fill="${WOOD}" stroke="#8a5a2b" stroke-width="4"/><line x1="-80" y1="-20" x2="80" y2="-20" stroke="#8a5a2b" stroke-width="4"/>${txt(0,30,'UMZUG',24,'#5a3a1a',900)}</g>`;}
+ s+=txt(580,1130,countUp(t,a+0.2,1.0,355)+' + '+countUp(t,a+0.8,0.8,112),78,YEL,900)+txt(580,1195,'MENSCHEN',36,WHITE,900)+txt(580,1250,'NEU IN DER STADT,',28,'#cfd6e6',800)+txt(580,1290,'AUF FREUNDESUCHE',28,'#cfd6e6',800);
+ return s+'</g>';}
+function ladderPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1035,'STUNDEN BIS …',30,'#cfd6e6',900);
+ const it=[['KUMPEL',50,S[3],BLUE],['FREUND',90,S[4],GREEN],['ENGER FREUND',200,S[5],YEL]];
+ it.forEach(([l,v,t0,c],i)=>{if(t<t0)return;const q=eo(cl((t-t0-0.2)/1.2));const y=1080+i*110;const w=520*v/210*q;
+  s+=txt(95,y+12,l,30,WHITE,900,1,'start')+`<rect x="95" y="${y+26}" width="560" height="48" rx="12" fill="#1a2030"/><rect x="95" y="${y+26}" width="${w}" height="48" rx="12" fill="${c}"/>`+txt(95+w+14,y+62,(i===2?'200+':Math.round(v*q))+' h',34,WHITE,900,1,'start');});
+ return s+'</g>';}
+function clock(x,y,r,col,sp,t){const a=t*sp;return `<g transform="translate(${x},${y})"><circle r="${r}" fill="#0b0f16" stroke="${col}" stroke-width="8"/><line x1="0" y1="0" x2="${Math.sin(a)*r*0.7}" y2="${-Math.cos(a)*r*0.7}" stroke="${col}" stroke-width="8" stroke-linecap="round"/><line x1="0" y1="0" x2="${Math.sin(a/12)*r*0.45}" y2="${-Math.cos(a/12)*r*0.45}" stroke="${col}" stroke-width="10" stroke-linecap="round"/><circle r="8" fill="${col}"/></g>`}
+function countPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ const w=t>=S[8],f=t>=S[9];
+ s+=`<g opacity="${w?(f?0.45:1):0.8}">`+clock(260,1180,105,'#8a93a3',w&&!f?0.6:0.2,t)+txt(260,1340,'ARBEIT',36,'#cfd6e6',900)+txt(260,1385,w?'ZÄHLT KAUM':'?',28,'#8a93a3',900)+'</g>';
+ s+=`<g opacity="${f?1:0.45}">`+clock(660,1180,105,GREEN,f?9:0.2,t)+txt(660,1340,'FREIZEIT',36,f?GREEN:'#cfd6e6',900)+txt(660,1385,f?'ZÄHLT ✓':'?',28,f?GREEN:'#8a93a3',900)+'</g>';
+ if(f){['HAHA!','GG!','NOCH EINE?'].forEach((l,i)=>{const q=eb(cl((t-S[9]-0.3-i*0.6)/0.3));s+=bubble(560+i*90-90,1060+(i%2)*10,l,i===1?BLUE:YEL,cl(q),0.6);});}
+ return s+'</g>';}
+function eveningPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;const q=eb(cl((t-a-0.1)/0.4));
+ s+=`<g transform="translate(250,1200) scale(${q})"><circle r="90" fill="${YEL}"/><circle cx="40" cy="-30" r="85" fill="#05070c"/></g>`;
+ s+=txt(600,1180,'1 ABEND',70,WHITE,900,cl((t-a-0.3)/0.3))+txt(600,1270,'≈ 4 STUNDEN',62,YEL,900,cl((t-a-1.6)/0.3))+txt(600,1330,'Beispiel',24,'#8a93a3',700,cl((t-a-1.6)/0.3));
+ return s+'</g>';}
+function ringPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;const cx=300,cy=1200,R=150;
+ const n=Math.floor(50*eo(cl((t-a-0.2)/2.0)));
+ for(let i=0;i<50;i++){const an=i/50*Math.PI*2-Math.PI/2;const on=i<n;s+=`<circle cx="${cx+Math.cos(an)*R}" cy="${cy+Math.sin(an)*R}" r="11" fill="${on?YEL:'#1a2030'}"/>`;}
+ s+=txt(cx,cy-5,n+'',80,YEL,900)+txt(cx,cy+40,'ABENDE',28,WHITE,900);
+ s+=txt(640,1150,'200 h ÷ 4',44,'#cfd6e6',900)+txt(640,1220,'= 50 ABENDE',50,YEL,900);
+ s+=txt(640,1310,'1× PRO WOCHE',36,WHITE,900,cl((t-a-2.6)/0.3))+txt(640,1370,'≈ 1 JAHR',56,GREEN,900,cl((t-a-2.9)/0.3));
+ return s+'</g>';}
+function hourglass(x,y,k,t){const top=1-k,bot=k;return `<g transform="translate(${x},${y})"><path d="M-70,-110 L70,-110 L10,0 L70,110 L-70,110 L-10,0Z" fill="none" stroke="#cfd6e6" stroke-width="8" stroke-linejoin="round"/><path d="M${-60*top},${-100+100*(1-top)} L${60*top},${-100+100*(1-top)} L4,-4 L-4,-4Z" fill="${YEL}"/><path d="M-62,102 L62,102 L${62-50*bot},${102-90*bot} L${-62+50*bot},${102-90*bot}Z" fill="${YEL}"/><line x1="0" y1="0" x2="0" y2="${100-90*bot}" stroke="${YEL}" stroke-width="3" opacity="${0.5+0.5*Math.sin(t*20)}"/></g>`}
+function hardPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ s+=hourglass(240,1200,cl((t-a)/(b-a)),t);
+ s+=txt(600,1120,'ERWACHSEN:',40,'#cfd6e6',900,cl((t-a-0.2)/0.3))+txt(600,1180,'JOB, ALLTAG,',40,WHITE,900,cl((t-a-0.8)/0.3))+txt(600,1240,'WENIG ZEIT.',40,WHITE,900,cl((t-a-1.3)/0.3));
+ s+=stampT(t,a+3.0,b,'NICHT DU.',GREEN,600,1340,56,-8,1.6);
+ return s+'</g>';}
+function msgPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ const msg='HAST DU DIESE WOCHE ZEIT?';const n=Math.floor(msg.length*cl((t-a-0.2)/1.4));
+ s+=`<rect x="110" y="1080" width="560" height="120" rx="30" fill="${GREEN}"/>`+txt(130,1155,msg.slice(0,n)+(n<msg.length&&Math.floor(t*4)%2?'|':''),34,'#05070c',900,1,'start');
+ s+=`<g transform="translate(760,1140)"><circle r="52" fill="${GREEN}"/>`+plane(0,0,0.9,'#05070c')+'</g>';
+ if(t>a+1.9)s+=txt(640,1240,'✓✓',40,BLUE,900,cl((t-a-1.9)/0.2));
+ if(t>a+2.3){const q=eb(cl((t-a-2.3)/0.3));s+=`<g opacity="${q}"><rect x="200" y="1270" width="420" height="100" rx="30" fill="#2a3444"/>`+txt(410,1335,'JA! WANN? 🙂',36,WHITE,900)+'</g>';}
+ return s+'</g>';}
+function giftPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;const q=eb(cl((t-a-0.1)/0.4));
+ s+=`<g transform="translate(465,1210) scale(${q})"><rect x="-130" y="-80" width="260" height="170" rx="16" fill="${RED}"/><rect x="-150" y="-120" width="300" height="50" rx="12" fill="#ff6b70"/><rect x="-18" y="-120" width="36" height="210" fill="${YEL}"/>${clock(0,-10,50,WHITE,3,t).replace('#0b0f16','#05070c')}</g>`;
+ s+=txt(465,1385,'ZEIT IST DAS GESCHENK',40,GREEN,900,cl((t-a-0.6)/0.3));
+ return s+'</g>';}
+// ---------- SFX
+window.SFXC=()=>{const c=[[0,'whoosh'],[0.1,'pop']];for(let i=0;i<14;i++)c.push([0.15+i*0.24,'tick']);
+ c.push([S[1],'whoosh'],[S[1]+0.4,'buzz'],[S[2],'whoosh']);for(let i=0;i<3;i++)c.push([S[2]+0.15+i*0.2,'pop']);for(let i=0;i<8;i++)c.push([S[2]+0.3+i*0.15,'tick']);
+ c.push([S[3],'whoosh']);for(let i=0;i<10;i++)c.push([S[3]+0.3+i*0.2,'tick']);c.push([S[3]+2.5,'ding']);
+ c.push([S[4],'whoosh']);for(let i=0;i<8;i++)c.push([S[4]+0.2+i*0.22,'tick']);c.push([S[4]+2.2,'ding']);
+ c.push([S[5],'whoosh']);for(let i=0;i<12;i++)c.push([S[5]+0.2+i*0.2,'tick']);c.push([S[5]+2.8,'boom'],[S[5]+2.85,'ding']);
+ c.push([S[6],'whoosh'],[S[6]+0.3,'pop'],[S[7],'whoosh'],[S[7]+0.3,'buzz'],[S[8],'whoosh']);for(let i=0;i<4;i++)c.push([S[8]+0.3+i*0.5,'tick']);
+ c.push([S[9],'whoosh']);for(let i=0;i<3;i++)c.push([S[9]+0.3+i*0.6,'pop']);c.push([S[10],'whoosh'],[S[10]+0.2,'pop'],[S[10]+1.6,'ding'],[S[11],'whoosh']);
+ for(let i=0;i<25;i++)c.push([S[11]+0.2+i*0.08,'tick']);c.push([S[11]+2.9,'ding'],[S[12],'whoosh'],[S[12]+0.3,'buzz'],[S[12]+3.0,'boom']);
+ for(let k=0;k<10;k++)c.push([E[12]+0.05+k*((PAY-E[12]-0.1)/10),'tick']);
+ c.push([PAY,'boom'],[PAY+0.05,'ding'],[S[14],'whoosh']);for(let i=0;i<10;i++)c.push([S[14]+0.25+i*0.13,'tick']);c.push([S[14]+1.9,'pop'],[S[14]+2.3,'ding']);
+ c.push([S[15],'whoosh'],[S[15]+0.2,'pop'],[S[15]+0.7,'ding'],[END,'whoosh'],[END+0.2,'pop'],[END+0.8,'ding']);return c;};
+// ---------- Render
+window.render=function(t){let s=bg((t>=S[12]&&t<PAY)?0.22:0,t>=PAY&&t<END?0.5:0);
+ s+=head();
+ const z=(HV==='B'&&t<S[1])?`translate(300,760) scale(${1.25-0.04*t}) translate(-300,-760)`:'';
+ s+=`<g transform="${z}">`+stageObj(t)+'</g>';
+ let cm={};if(t>=S[1]&&t<S[2])cm={badge:[['DIE MEISTEN',YEL],null]};
+ if((HV!=='C'||t>0.8)&&t<S[2]+0.3)s+=cardsW(t,1170,[['10 STUNDEN','EIN PAAR ABENDE'],['50 STUNDEN','VIELE WOCHEN']],env(t,-1,S[2]+0.3,0.001,0.3),cm);
+ s+=panel(t,S[2],S[3])+movePanel(t,S[2],S[3]);
+ s+=panel(t,S[3],S[6])+ladderPanel(t,S[3],S[6]);
+ s+=shareTag(t,S[6]+0.05,S[7],'SCHICK DAS DEM FREUND,','MIT DEM DU DIE 200 SCHON HAST.',1190);
+ s+=panel(t,S[7],S[10])+countPanel(t,S[7],S[10]);
+ s+=panel(t,S[10],S[11])+eveningPanel(t,S[10],S[11]);
+ s+=panel(t,S[11],S[12])+ringPanel(t,S[11],S[12]);
+ s+=panel(t,S[12],PAY)+hardPanel(t,S[12],PAY);
+ if(t>=PAY&&t<S[14])s+=cardsW(t,1170,[['GLÜCK','ZUFALL'],['ZEIT','GESCHENKT']],env(t,PAY,S[14],0.2,0.25),{win:1});
+ s+=panel(t,S[14],S[15])+msgPanel(t,S[14],S[15]);
+ s+=panel(t,S[15],END)+giftPanel(t,S[15],END);
+ s+=LH(t,-1,S[1],300,'VOM FREMDEN ZUM FREUND:',72,WHITE)+LH(t,-1,S[1],378,'WIE VIELE STUNDEN?',72,YEL);
+ s+=L(t,S[1],S[2],300,'KLINGT NACH',96,WHITE)+L(t,S[1]+0.5,S[2],378,'EIN PAAR ABENDEN?',68,YEL);
+ s+=L(t,S[2],S[3],300,'467 MENSCHEN',96,WHITE)+L(t,S[2]+0.4,S[3],378,'NACH EINEM UMZUG.',70,YEL);
+ s+=L(t,S[3],S[4],300,'ZUM KUMPEL:',100,WHITE)+L(t,S[3]+0.8,S[4],378,'CA. 50 STUNDEN.',72,BLUE);
+ s+=L(t,S[4],S[5],300,'ZUM FREUND:',100,WHITE)+L(t,S[4]+0.8,S[5],378,'RUND 90 STUNDEN.',72,GREEN);
+ s+=L(t,S[5],S[6],300,'ENGER FREUND:',96,WHITE)+L(t,S[5]+1.0,S[6],378,'ÜBER 200 STUNDEN.',70,YEL);
+ s+=L(t,S[6],S[7],300,'DEIN 200-STUNDEN-',84,WHITE)+L(t,S[6]+0.3,S[7],378,'MENSCH?',80,YEL);
+ s+=L(t,S[7],S[8],300,'ABER ACHTUNG:',96,WHITE)+L(t,S[7]+0.6,S[8],378,'NICHT JEDE STUNDE ZÄHLT.',58,RED);
+ s+=L(t,S[8],S[9],300,'ZUSAMMEN ARBEITEN?',78,WHITE)+L(t,S[8]+1.0,S[9],378,'ZÄHLT KAUM.',76,'#8a93a3');
+ s+=L(t,S[9],S[10],300,'RUMHÄNGEN, LACHEN,',80,WHITE)+L(t,S[9]+1.2,S[10],378,'ZOCKEN: DAS ZÄHLT.',68,GREEN);
+ s+=L(t,S[10],S[11],300,'RECHNE MAL:',100,WHITE)+L(t,S[10]+0.6,S[11],378,'1 ABEND ≈ 4 STUNDEN.',64,YEL);
+ s+=L(t,S[11],S[12],300,'200 STUNDEN',100,WHITE)+L(t,S[11]+0.4,S[12],378,'= 50 ABENDE ≈ 1 JAHR.',62,YEL);
+ s+=L(t,S[12],S[12]+2.9,300,'FREUNDE FINDEN',92,WHITE)+L(t,S[12]+0.4,S[12]+2.9,378,'IST ALS ERWACHSENER SCHWER.',52,RED);
+ s+=L(t,S[12]+2.9,PAY,300,'NICHT WEGEN DIR.',90,WHITE)+L(t,S[12]+3.6,PAY,378,'ES FEHLEN STUNDEN.',70,YEL);
+ if(t>=PAY&&t<S[14]){const o=env(t,PAY,S[14],0.001,0.25),zz=1.5-0.5*eb((t-PAY)/0.35);s+=`<g opacity="${o}" transform="translate(540,300) scale(${zz})">${txt(0,0,'JEDER FREUND IST',90,WHITE,900,1,'middle',1)}</g>`+L(t,PAY+0.6,S[14],378,'GESCHENKTE ZEIT.',76,GREEN);}
+ s+=L(t,S[14],S[15],300,'SCHREIB HEUTE:',96,WHITE)+L(t,S[14]+0.4,S[15],378,'„HAST DU ZEIT?“',76,GREEN);
+ s+=L(t,S[15],END,300,'FREUNDSCHAFT',100,WHITE)+L(t,S[15]+0.4,END,378,'IST GESCHENKTE ZEIT.',66,GREEN);
+ s+=cpill(t,S[7]+0.1,S[8]+1.5,'WIE VIELE ENGE FREUNDE HAST DU?');
+ s+=SRC(t,S[2],END,'Hall (2019), J. Social and Personal Relationships 36(4)','N = 355 + 112 nach Umzug · Stunden = Selbstauskunft, gerundet');
+ s+=endCard(t,END,'SCHICK DAS','DEINEM 200-STUNDEN-','MENSCHEN.');
+ s+=brand();
+ document.getElementById('stage').innerHTML=s;
+ const fl=document.getElementById('flash');const g=env(t,PAY,PAY+0.7,0.001,0.6);fl.style.background=GREEN;fl.style.opacity=0.38*g;
+};
+render(0);
+</script></body></html>
