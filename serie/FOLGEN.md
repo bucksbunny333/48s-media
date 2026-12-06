@@ -448,3 +448,5 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 - Ton: Tom Magic, eleven_v3, 1 Take/Satz (48 Takes + 16 für das Ersatz-Video, ~4.000 Credits), Starts aus gemessenen Dauern (fit.py), atempo 1,06 / 1,10 / 1,10, Spannungspausen vor dem Kipppunkt; −14,1 / −14,1 / −14,0 LUFS; Musik Sidechain; SFX auf jedem Wechsel.
 - Mechaniken neu (Holzbox-Bau + Preisschilder, Tresen-Geldbörsen + Mail-Reihen + Kreuz-Chart + Spiegel, Zeitung/Buch + Risiko-/Überlebens-Balken + Tages-Raster 48 × 30 Min.) → bis 13.12. gesperrt.
 - Absicherung: Slot-Erinnerungen 12:30/18:30/21:00 + Kontrollen 12:50/18:50/21:20 per send_later (trig_01TMWFQC…, trig_01AupwUL…, trig_01CxoaqJ…, trig_01UE7opk…, trig_01CdMfeE…, trig_01SENFJg…).
+
+> 06.12. 12:32: „Selbst gebaut oder gekauft?“ live – YouTube jVUfHG3JZHY (vidIQ 79eecd91, Veröffentlichen heute NICHT blockiert) · Instagram DgmwH3whFg7 (KI-Label) · TikTok vidIQ 9adc3bc1 completed (Video-ID noch nicht gemeldet, Kontrolle 12:50). vidIQ-YouTube: 2 Uploads heute übrig (18:30, 21:00). Kommentare an Lukas geschickt (kein Chrome).
