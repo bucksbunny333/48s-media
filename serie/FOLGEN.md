@@ -484,3 +484,4 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 - Absicherung: Slot-Erinnerungen 12:30/18:30/21:00 + Kontrollen 12:50/18:50/21:20 per send_later (trig_014gic3Y…, trig_01QKbZxN…, trig_01KgZCt7…, trig_01YGGbpq…, trig_01KGvoG8…, trig_0152LMPU…).
 
 > 07.12. 12:31: „Welche Welt nimmst du?“ live – YouTube P6nkBTIiUkk (vidIQ f06ecef6) · Instagram DgpU6bxtyqX (KI-Label) · TikTok vidIQ 23a2d5b8 completed (Video-ID noch nicht gemeldet, Kontrolle 12:50). vidIQ-YouTube: 2 Uploads heute übrig (18:30, 21:00). Kommentare an Lukas geschickt (kein Chrome).
+> 07.12. 12:50 Kontrolle: TikTok 7716522941164391719 live · YouTube P6nkBTIiUkk · Instagram DgpU6bxtyqX – 3/3, keine Lücke.
