@@ -1,0 +1,141 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#000;font-family:Inter;color:#fff;overflow:hidden;position:relative}
+svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#flash{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920"></svg><div id="flash"></div>
+<script src="rig.js"></script><script src="poses.js"></script><script src="kit.js"></script><script src="h.js"></script><script src="k27.js"></script><script src="k29.js"></script><script src="d5.js"></script><script src="timing.js"></script>
+<script>
+// „Sorgen wegdenken oder aufschreiben?“ – Ramirez & Beilock (2011), Science 331(6014), 211–213
+window.DUR=60.0; const PAY=S[12], END=56.4; const HV=(location.hash||'#B').slice(1);
+const NOTE='#ff6b6b', PAPER='#f4f1e8';
+const WORRIES=['BLACKOUT?','WAS, WENN ICH VERSAGE?','ALLE SCHAUEN ZU','ZU WENIG GELERNT','NOTE = ZUKUNFT?'];
+// Kopf (Profil, schaut nach links), Zentrum hx,hy
+const HX=420,HY=660;
+function headShape(col,glow=0){let s='';if(glow>0)s+=`<circle cx="${HX}" cy="${HY}" r="${270}" fill="${GREEN}" opacity="${0.15*glow}"/>`;
+ s+=`<path d="M${HX+190},${HY+250} L${HX+190},${HY+120} Q${HX+260},${HY-40} ${HX+170},${HY-170} Q${HX+40},${HY-280} ${HX-120},${HY-200} Q${HX-220},${HY-130} ${HX-210},${HY-10} L${HX-250},${HY+70} Q${HX-262},${HY+90} ${HX-225},${HY+100} L${HX-215},${HY+150} Q${HX-210},${HY+190} ${HX-150},${HY+185} L${HX-90},${HY+180} L${HX-70},${HY+250}" fill="#0e1420" stroke="${col}" stroke-width="12" stroke-linejoin="round"/>`;
+ return s;}
+function note(x,y,rot,s,sc=1,col=NOTE,o=1){const w=Math.max(150,s.length*15+40);return `<g opacity="${o}" transform="translate(${x},${y}) rotate(${rot}) scale(${sc})"><rect x="${-w/2}" y="-34" width="${w}" height="68" rx="6" fill="${col}"/>`+txt(0,9,s,24,'#05070c',900)+'</g>'}
+// Positionen der Sorgen im Kopf (Rotation über Zeit)
+function worryPos(i,t,jit){const ang=t*0.9+i*1.26;const r=95+(i%2)*45;return [HX+10+Math.cos(ang)*r*1.05,HY-30+Math.sin(ang)*r*0.75,Math.sin(t*2+i)*8*jit]}
+function gauge(x,y,free,lab){// Arbeitsgedächtnis: Balken senkrecht
+ let s=`<rect x="${x-40}" y="${y-320}" width="80" height="320" rx="16" fill="#1a2030"/>`;const hs=320*(1-free);
+ s+=`<rect x="${x-40}" y="${y-320}" width="80" height="${hs}" rx="16" fill="${NOTE}"/>`;s+=`<rect x="${x-40}" y="${y-320+hs}" width="80" height="${320-hs}" rx="16" fill="${GREEN}"/>`;
+ s+=txt(x,y+40,lab,22,'#cfd6e6',900)+txt(x,y-320+hs/2+10,hs>60?'SORGEN':'',18,'#05070c',900)+txt(x,y-320+hs+(320-hs)/2+10,(320-hs)>60?'DENKEN':'',18,'#05070c',900);return s;}
+function stageObj(t){if(t>=END)return'';let s='';
+ // Status: wie viele Sorgen im Kopf, wie viele auf Papier
+ let out=0; // Anteil rausgeschrieben
+ if(t>=S[5]&&t<S[7])out=eo(cl((t-S[5]-0.6)/2.2));
+ if(t>=S[7]&&t<S[10])out=1;
+ if(t>=PAY)out=eo(cl((t-PAY)/1.0));
+ const red=(t>=S[3]&&t<S[5])||(t>=S[10]&&t<PAY);
+ s+=headShape(out>0.9?GREEN:(red?NOTE:'#cfd6e6'),out>0.9?1:0);
+ // Papier rechts unten im Bühnenbereich
+ const showPaper=(t>=S[5]&&t<S[10])||t>=PAY;
+ if(showPaper)s+=`<g transform="translate(800,800) rotate(4)"><rect x="-120" y="-150" width="240" height="300" rx="8" fill="${PAPER}"/>`+[0,1,2,3,4].map(k=>`<line x1="-95" y1="${-100+k*50}" x2="95" y2="${-100+k*50}" stroke="#b8c4d6" stroke-width="3"/>`).join('')+'</g>';
+ // Sorgen-Zettel
+ const n=t<0.0?0:WORRIES.length;const jit=red?3:1;
+ for(let i=0;i<n;i++){const ti=HV==='C'?-1:(i<3?-1:(i-3)*0.18);const qin=eb(cl((t-ti)/0.35));
+  let [x,y,r]=worryPos(i,t,jit);
+  // Einflug in Frame 0: von außen rein
+  const sx=i%2?1200:-200,sy=200+i*120;x=sx+(x-sx)*qin;y=sy+(y-sy)*qin;
+  // Rausschreiben aufs Papier
+  const k=cl(out*WORRIES.length-i);if(k>0){const px=800,py=690+i*48;x=x+(px-x)*eio(k);y=y+(py-y)*eio(k);r=r*(1-k)+4*k;}
+  const sc=k>0?(0.9-0.35*eio(k)):0.9;
+  // Wegdrücken (S11): Zettel 0 wird runtergedrückt und springt zurück
+  if(t>=S[11]&&t<PAY&&i===0){const ph=(t-S[11])%1.2;y+=ph<0.6?120*Math.sin(ph/0.6*Math.PI):0;}
+  s+=note(x,y,r,WORRIES[i],sc,k>0.95?'#ffd0d0':NOTE);}
+ // Arbeitsgedächtnis-Anzeige bei S10
+ if(t>=S[10]&&t<S[12]){const o=cl((t-S[10])/0.3);s+=`<g opacity="${o}">`+gauge(960,880,0.3,'SPEICHER')+'</g>';}
+ if(t>=PAY){s+=gauge(960,880,0.3+0.6*out,'SPEICHER');}
+ // Ben klein (sitzt/schreibt)
+ let pose=P.stand,bx=170,col='#cfd6e6';
+ if(t>=S[3]&&t<S[5])pose=P.sit;
+ if(t>=S[5]&&t<S[7])pose=P.read;
+ if(t>=S[11]&&t<PAY)pose=Object.assign({},P.reach,{lua:-150,lla:-20});
+ if(t>=PAY)pose=t<PAY+0.5?P.read:P.cheer,col=t<PAY+0.5?col:YEL;
+ if(t<S[3]||t>=S[7]&&t<S[11])pose=Object.assign({},P.stand,{lua:-120,lla:-60,rua:120,rla:60,headTilt:-15});
+ s+=benAt(bx,945,pose,0.45,col,0,1,false);
+ return s;}
+// ---------- Panels
+function labP(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ s+=`<circle cx="250" cy="1200" r="120" fill="#0b1726" stroke="${WHITE}" stroke-width="10"/><rect x="235" y="1050" width="30" height="30" fill="${WHITE}"/>`;const a2=(t-a)*3;s+=`<line x1="250" y1="1200" x2="${250+Math.sin(a2)*95}" y2="${1200-Math.cos(a2)*95}" stroke="${RED}" stroke-width="10" stroke-linecap="round"/>`;
+ s+=txt(620,1130,'MATHETEST',50,WHITE,900)+txt(620,1190,'UNTER DRUCK',46,RED,900)+txt(620,1270,'UNI CHICAGO',30,'#cfd6e6',900)+txt(620,1310,'20 STUDIERENDE',30,'#cfd6e6',900);return s+'</g>';}
+function stillP(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1035,'GRUPPE 1: 10 MINUTEN STILL SITZEN',30,'#cfd6e6',900);
+ const sec=Math.max(0,600-Math.floor(cl((t-a)/2.2)*600));s+=txt(465,1220,`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`,130,WHITE,900);
+ if(t>=S[4]){s+=`<rect x="115" y="1060" width="700" height="350" rx="24" fill="#05070c"/>`+txt(465,1120,'ERGEBNIS IM 2. TEST',30,'#cfd6e6',900)+txt(465,1260,'−12 %',140,RED,900,cl((t-S[4]-0.3)/0.3))+`<path d="M720,1180 L720,1270 M690,1240 L720,1275 L750,1240" stroke="${RED}" stroke-width="12" fill="none" stroke-linecap="round" opacity="${cl((t-S[4]-0.3)/0.3)}"/>`+txt(465,1340,'RICHTIGE ANTWORTEN',30,WHITE,900);}
+ return s+'</g>';}
+function writeP(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1035,'GRUPPE 2: 10 MIN. SORGEN AUFSCHREIBEN',30,'#cfd6e6',900);
+ const k=cl((t-a-0.3)/2.4);[0,1,2,3].forEach(i=>{const w=560*cl(k*4-i);s+=`<rect x="185" y="${1100+i*55}" width="${w}" height="16" rx="8" fill="#cfd6e6"/>`;});
+ s+=`<g transform="translate(${185+560*cl(k*4-Math.floor(k*4))},${1100+Math.min(3,Math.floor(k*4))*55-30}) rotate(30)"><rect x="-8" y="-60" width="16" height="70" fill="${YEL}"/><path d="M-8,10 L0,26 L8,10Z" fill="#d9b26a"/></g>`;
+ if(t>=S[6]){s+=`<rect x="115" y="1060" width="700" height="350" rx="24" fill="#05070c"/>`+txt(465,1120,'ERGEBNIS IM 2. TEST',30,'#cfd6e6',900)+txt(465,1260,'+5 %',140,GREEN,900,cl((t-S[6]-0.2)/0.3))+`<path d="M720,1275 L720,1185 M690,1215 L720,1180 L750,1215" stroke="${GREEN}" stroke-width="12" fill="none" stroke-linecap="round" opacity="${cl((t-S[6]-0.2)/0.3)}"/>`+txt(465,1340,'RICHTIGE ANTWORTEN',30,WHITE,900);}
+ return s+'</g>';}
+function gradeCard(x,y,g,col,lab,sc=1,o=1){return `<g opacity="${o}" transform="translate(${x},${y}) scale(${sc})"><rect x="-120" y="-130" width="240" height="250" rx="20" fill="${PAPER}"/>`+txt(0,-80,lab,22,'#5c5c5c',900)+txt(0,60,g,120,col,900)+'</g>'}
+function gradeP(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1035,'BIO-ABSCHLUSSPRÜFUNG · 9. KLASSE · MEISTE ANGST',24,'#cfd6e6',900);
+ s+=gradeCard(270,1210,'B−',RED,'OHNE SCHREIBEN',1,cl((t-a-0.4)/0.3));
+ if(t>=S[9]){const q=eb(cl((t-S[9]-0.2)/0.35));s+=gradeCard(660,1210,'B+',GREEN,'MIT SCHREIBEN',q,cl(q));s+=txt(465,1215,'→',70,WHITE,900,cl(q));
+  if(t>=S[9]+1.8)s+=stampT(t,S[9]+1.8,b,'2 STUFEN',GREEN,465,1370,40,-6,1.5);}
+ return s+'</g>';}
+function memP(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ s+=txt(465,1110,'ARBEITSGEDÄCHTNIS',56,WHITE,900)+txt(465,1170,'= DEIN PLATZ ZUM DENKEN',36,YEL,900,cl((t-a-0.6)/0.3));
+ const k=eo(cl((t-a-2.0)/1.2));s+=`<rect x="115" y="1230" width="700" height="70" rx="16" fill="${GREEN}"/><rect x="115" y="1230" width="${700*0.7*k}" height="70" rx="16" fill="${NOTE}"/>`+txt(115+350*0.7*k,1277,k>0.5?'SORGEN':'',30,'#05070c',900)+txt(115+700*0.7*k+(700-700*0.7*k)/2,1277,'DENKEN',30,'#05070c',900);
+ s+=txt(465,1360,'So erklären es die Forscher · Anteile = Schema',24,'#8a93a3',800);return s+'</g>';}
+function pushP(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ s+=txt(465,1150,'WEGDRÜCKEN?',80,WHITE,900)+txt(465,1240,'KOMMT ZURÜCK.',64,RED,900,cl((t-a-0.8)/0.3));
+ s+=txt(465,1330,'Die Sorgen bleiben im Kopf – und fressen Platz.',28,'#cfd6e6',800,cl((t-a-1.4)/0.3));return s+'</g>';}
+function stepsP(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ [['VOR DER PRÜFUNG'],['VOR DEM VORSTELLUNGSGESPRÄCH'],['10 MIN · 1 ZETTEL · RAUS DAMIT']].forEach(([l],i)=>{const q=eb(cl((t-a-0.15-i*1.3)/0.35));const y=1085+i*105;
+  s+=`<g opacity="${cl(q)}" transform="translate(${-50*(1-q)},0)"><circle cx="140" cy="${y}" r="38" fill="${GREEN}"/>`+txt(140,y+14,String(i+1),40,'#05070c',900)+txt(200,y+14,l,i===1?34:40,WHITE,900,1,'start')+'</g>';});
+ s+=txt(465,1395,'Probier’s aus – getestet wurde es vor Prüfungen.',24,'#8a93a3',800,cl((t-a-2.8)/0.3));return s+'</g>';}
+function endP(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ s+=gradeCard(300,1200,'✓',GREEN,'KOPF: FREI',eb(cl((t-a-0.1)/0.4)));s+=txt(640,1170,'PLATZ',56,WHITE,900)+txt(640,1235,'ZUM GEWINNEN.',44,GREEN,900,cl((t-a-0.5)/0.3));return s+'</g>';}
+// ---------- SFX
+window.SFXC=()=>{const c=[[0,'whoosh']];for(let i=0;i<5;i++)c.push([0.05+i*0.12,'pop']);c.push([0.6,'boom']);
+ c.push([S[1],'whoosh'],[S[1]+0.4,'buzz'],[S[2],'whoosh']);for(let i=0;i<10;i++)c.push([S[2]+0.3+i*0.33,'tick']);
+ c.push([S[3],'whoosh'],[S[3]+0.3,'tick'],[S[4],'whoosh'],[S[4]+0.3,'boom'],[S[4]+0.35,'buzz'],[S[5],'whoosh']);for(let i=0;i<5;i++)c.push([S[5]+0.6+i*0.44,'pop']);
+ c.push([S[6],'whoosh'],[S[6]+0.2,'ding'],[S[7],'whoosh'],[S[7]+0.3,'pop'],[S[8],'whoosh'],[S[8]+0.4,'buzz'],[S[9],'whoosh'],[S[9]+0.2,'ding'],[S[9]+1.8,'boom']);
+ c.push([S[10],'whoosh'],[S[10]+0.6,'pop'],[S[10]+2.0,'tick'],[S[10]+2.4,'buzz'],[S[11],'whoosh']);for(let i=0;i<3;i++)c.push([S[11]+i*1.2,'buzz'],[S[11]+i*1.2+0.6,'pop']);
+ for(let k=0;k<8;k++)c.push([E[11]+0.03+k*((PAY-E[11]-0.06)/8),'tick']);
+ c.push([PAY,'boom'],[PAY+0.05,'ding']);for(let i=0;i<5;i++)c.push([PAY+0.1+i*0.2,'pop']);c.push([S[13],'whoosh']);for(let i=0;i<3;i++)c.push([S[13]+0.15+i*1.3,'pop']);
+ c.push([S[14],'whoosh'],[S[14]+0.3,'ding'],[END,'whoosh'],[END+0.2,'pop'],[END+0.8,'ding']);return c;};
+// ---------- Render
+window.render=function(t){let s=bg((t>=S[11]&&t<PAY)?0.25:(t>=S[4]&&t<S[5]?0.15:0),t>=PAY&&t<END?0.5:0);
+ s+=head();
+ const z=(HV==='B'&&t<S[1])?`translate(420,660) scale(${1.15-0.05*t}) translate(-420,-660)`:'';
+ s+=`<g transform="${z}">`+stageObj(t)+'</g>';
+ let cm={};if(t>=S[1]&&t<S[2])cm={badge:[['FAST JEDER',YEL],null]};
+ if((HV!=='C'||t>0.6)&&t<S[2]+0.3)s+=cardsW(t,1170,[['WEGDENKEN','NICHT DRAN DENKEN'],['AUFSCHREIBEN','ALLES AUFS PAPIER']],env(t,-1,S[2]+0.3,0.001,0.3),cm);
+ s+=panel(t,S[2],S[3])+labP(t,S[2],S[3]);
+ s+=panel(t,S[3],S[5])+stillP(t,S[3],S[5]);
+ s+=panel(t,S[5],S[7])+writeP(t,S[5],S[7]);
+ s+=shareTag(t,S[7]+0.05,S[8],'SCHICK DAS JEMANDEM,','DER VOR PRÜFUNGEN DURCHDREHT.',1190);
+ s+=panel(t,S[8],S[10])+gradeP(t,S[8],S[10]);
+ s+=panel(t,S[10],S[11])+memP(t,S[10],S[11]);
+ s+=panel(t,S[11],PAY)+pushP(t,S[11],PAY);
+ s+=panel(t,S[13],S[14])+stepsP(t,S[13],S[14]);
+ s+=panel(t,S[14],END)+endP(t,S[14],END);
+ s+=LH(t,-1,S[1],300,'VOR DER PRÜFUNG:',90,WHITE)+LH(t,-1,S[1],378,'WEGDENKEN ODER AUFSCHREIBEN?',52,YEL);
+ s+=L(t,S[1],S[2],300,'FAST JEDER SAGT:',90,WHITE)+L(t,S[1]+0.6,S[2],378,'BLOSS NICHT DRAN DENKEN.',58,RED);
+ s+=L(t,S[2],S[3],300,'FORSCHER TESTETEN',86,WHITE)+L(t,S[2]+0.4,S[3],378,'BEIDES.',84,YEL);
+ s+=L(t,S[3],S[4],300,'GRUPPE 1:',110,WHITE)+L(t,S[3]+0.3,S[4],378,'10 MIN. STILL SITZEN.',66,'#cfd6e6');
+ s+=L(t,S[4],S[5],300,'12 % SCHLECHTER',90,WHITE)+L(t,S[4]+0.5,S[5],378,'ALS IM ERSTEN TEST.',66,RED);
+ s+=L(t,S[5],S[6],300,'GRUPPE 2:',110,WHITE)+L(t,S[5]+0.3,S[6],378,'SORGEN AUFSCHREIBEN.',64,YEL);
+ s+=L(t,S[6],S[7],300,'5 % BESSER.',110,WHITE)+L(t,S[6]+0.3,S[7],378,'UNTER GLEICHEM DRUCK.',62,GREEN);
+ s+=L(t,S[7],S[8],300,'KENNST DU WEN,',90,WHITE)+L(t,S[7]+0.3,S[8],378,'DER VOR PRÜFUNGEN DURCHDREHT?',48,YEL);
+ s+=L(t,S[8],S[9],300,'ECHTE PRÜFUNG:',96,WHITE)+L(t,S[8]+0.6,S[9],378,'OHNE SCHREIBEN: B−',66,RED);
+ s+=L(t,S[9],S[10],300,'MIT 10 MIN. SCHREIBEN:',74,WHITE)+L(t,S[9]+0.3,S[10],378,'B+',96,GREEN);
+ s+=L(t,S[10],S[11],300,'WARUM?',110,WHITE)+L(t,S[10]+1.2,S[11],378,'SORGEN BELEGEN SPEICHER.',60,RED);
+ s+=L(t,S[11],PAY,300,'WEGDRÜCKEN',110,WHITE)+L(t,S[11]+0.4,PAY,378,'KLAPPT NICHT.',80,RED);
+ if(t>=PAY&&t<S[13]){const o=env(t,PAY,S[13],0.001,0.25),zz=1.5-0.5*eb((t-PAY)/0.35);s+=`<g opacity="${o}" transform="translate(540,300) scale(${zz})">${txt(0,0,'SCHREIB SIE AUF.',100,WHITE,900,1,'middle',1)}</g>`+L(t,PAY+0.6,S[13],378,'DANN SIND SIE DRAUSSEN.',62,GREEN);}
+ s+=L(t,S[13],S[14],300,'10 MINUTEN.',110,WHITE)+L(t,S[13]+0.4,S[14],378,'EIN ZETTEL.',84,GREEN);
+ s+=L(t,S[14],END,300,'DEIN KOPF BRAUCHT',88,WHITE)+L(t,S[14]+0.4,END,378,'PLATZ ZUM GEWINNEN.',70,GREEN);
+ s+=cpill(t,S[3]+0.2,S[6]-0.05,'WAS MACHST DU VOR PRÜFUNGEN?');
+ s+=SRC(t,S[2],END,'Ramirez & Beilock (2011), Science 331(6014), 211–213','Labor: n = 20 · Schule: Bio-Abschluss 9. Klasse, Ø-Noten (US-System)');
+ s+=endCard(t,END,'SCHICK DAS','JEMANDEM, DER VOR','PRÜFUNGEN DURCHDREHT.');
+ s+=brand();
+ document.getElementById('stage').innerHTML=s;
+ const fl=document.getElementById('flash');const g=env(t,PAY,PAY+0.7,0.001,0.6);fl.style.background=GREEN;fl.style.opacity=0.38*g;
+};
+render(0);
+</script></body></html>
