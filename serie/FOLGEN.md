@@ -482,3 +482,5 @@ QC gegen Referenzen („Wochen“, „150 €“, Hook „1 neue Nachricht“, B
 - Ton: Tom Magic, eleven_v3, 1 Take/Satz (51 Takes, ~6.900 Credits; 3 Sätze für die Länge gestrichen), Starts aus gemessenen Dauern (fit.py), atempo 1,10, Spannungspause vor dem Kipppunkt; −13,9 / −13,8 / −14,1 LUFS; Musik Sidechain; SFX auf jedem Wechsel.
 - Mechaniken neu (Welten-Boxen mit Münzstapeln + Treppe, Haus/Vorgarten-Schild + Zettel + Mini-Häuser, Profil-Kopf mit Sorgen-Zetteln + Notenkarten + Speicher-Säule) → bis 14.12. gesperrt.
 - Absicherung: Slot-Erinnerungen 12:30/18:30/21:00 + Kontrollen 12:50/18:50/21:20 per send_later (trig_014gic3Y…, trig_01QKbZxN…, trig_01KgZCt7…, trig_01YGGbpq…, trig_01KGvoG8…, trig_0152LMPU…).
+
+> 07.12. 12:31: „Welche Welt nimmst du?“ live – YouTube P6nkBTIiUkk (vidIQ f06ecef6) · Instagram DgpU6bxtyqX (KI-Label) · TikTok vidIQ 23a2d5b8 completed (Video-ID noch nicht gemeldet, Kontrolle 12:50). vidIQ-YouTube: 2 Uploads heute übrig (18:30, 21:00). Kommentare an Lukas geschickt (kein Chrome).
