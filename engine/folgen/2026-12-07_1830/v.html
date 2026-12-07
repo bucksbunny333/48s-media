@@ -1,0 +1,154 @@
+<html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#000;font-family:Inter;color:#fff;overflow:hidden;position:relative}
+svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#flash{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920"></svg><div id="flash"></div>
+<script src="rig.js"></script><script src="poses.js"></script><script src="kit.js"></script><script src="h.js"></script><script src="k27.js"></script><script src="k29.js"></script><script src="d5.js"></script><script src="timing.js"></script>
+<script>
+// „Das Schild im Garten“ – Freedman & Fraser (1966), J. Pers. Soc. Psychol. 4(2), 195–202, Experiment 2
+window.DUR=60.6; const PAY=S[13], END=57.4; const HV=(location.hash||'#B').slice(1);
+const WALL='#c9b79c', ROOF='#8f3b2e', LAWN='#2f7a3a', WOOD='#7a5230', BOARD='#f1ead8';
+// ---------- Bausteine
+function house(x,y,sc=1,lit=0){return `<g transform="translate(${x},${y}) scale(${sc})"><rect x="-170" y="-210" width="340" height="210" fill="${WALL}"/><path d="M-200,-205 L0,-330 L200,-205Z" fill="${ROOF}"/><rect x="110" y="-320" width="40" height="80" fill="#6b2a20"/>`+
+ `<rect x="-30" y="-120" width="64" height="120" rx="4" fill="#5a3b22"/><circle cx="22" cy="-60" r="5" fill="#d9b26a"/>`+
+ `<rect x="-140" y="-170" width="80" height="70" rx="4" fill="${lit?'#ffe9a6':'#3d5a80'}" stroke="#fff" stroke-width="5"/><rect x="60" y="-170" width="80" height="70" rx="4" fill="${lit?'#ffe9a6':'#3d5a80'}" stroke="#fff" stroke-width="5"/></g>`}
+function lawn(){return `<rect x="0" y="900" width="1080" height="48" fill="${LAWN}"/><rect x="0" y="895" width="1080" height="8" fill="#3f9a4b"/>`}
+const LET='FAHR VORSICHTIG'.split('');
+function bigSign(x,y,sc,rot,txtCol='#b0221a',lab=null){let s=`<g transform="translate(${x},${y}) rotate(${rot}) scale(${sc})"><rect x="-200" y="-40" width="26" height="260" fill="${WOOD}"/><rect x="174" y="-40" width="26" height="260" fill="${WOOD}"/>`+
+ `<rect x="-280" y="-250" width="560" height="250" rx="8" fill="${BOARD}" stroke="#5a4630" stroke-width="10"/>`;
+ if(lab){s+=txt(0,-150,lab[0],lab[2]||64,txtCol,900)+txt(0,-70,lab[1],lab[2]||64,txtCol,900);}
+ else{const word=(w,size,y0,sd)=>{const W=c=>c==='I'?0.34:(c==='C'||c==='G'||c==='O'?0.8:0.72);const tot=w.split('').reduce((a,c)=>a+W(c)*size,0);let x=-tot/2;w.split('').forEach((c,i)=>{const sz=size+Math.sin(i*1.7+sd)*8;const cx=x+W(c)*size/2;s+=`<text x="${cx}" y="${y0+Math.sin(i*2.1+sd)*8}" transform="rotate(${Math.sin(i*3.3+sd)*8} ${cx} ${y0-20})" font-family="Inter" font-weight="900" font-size="${sz}" fill="${txtCol}" text-anchor="middle">${c}</text>`;x+=W(c)*size;});};
+  word('FAHR',96,-140,0);word('VORSICHTIG',70,-45,1.3);}
+ return s+'</g>';}
+function sticker(x,y,sc,rot=0,l1='SEI EIN',l2='SICHERER FAHRER',col='#ffd60a'){return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${sc})"><rect x="-60" y="-60" width="120" height="120" rx="10" fill="${col}" stroke="#05070c" stroke-width="4"/><circle cx="0" cy="-24" r="16" fill="none" stroke="#05070c" stroke-width="5"/>`+txt(0,16,l1,17,'#05070c',900)+txt(0,40,l2,13,'#05070c',900)+'</g>'}
+function mhouse(x,y,sc,st){// st: 0 grau,1 ja,2 nein
+ const c=st===1?GREEN:(st===2?'#3a4252':'#5b6577');return `<g transform="translate(${x},${y}) scale(${sc})"><rect x="-40" y="-50" width="80" height="50" fill="${c}"/><path d="M-50,-48 L0,-88 L50,-48Z" fill="${c}"/><rect x="-10" y="-30" width="20" height="30" fill="#05070c" opacity=".5"/></g>`+(st===1?txt(x,y-108*sc,'JA',30*sc,GREEN,900):'')+(st===2?xmark(x,y-40*sc,22*sc,0.85):'');}
+// ---------- Bühne
+function stageObj(t){if(t>=END)return'';let s=lawn();
+ const hx=400;s+=house(hx,900,1.05,t>=PAY?1:0);
+ // Schild im Garten: S0 fällt rein, bleibt bis S2; S7 wieder (76 %), S12 auf Ben (Vorsatz)
+ const showSign=t<S[2]||(t>=S[7]&&t<S[8]);
+ if(showSign){const t0=t<S[2]?0:S[7];const dk=(HV==='C'&&t<S[2])?0:1;const drop=-560*(1-eb(cl((t-t0+ (t0===0&&HV!=='C'?0.25:0))/0.45)))*dk;
+  const sh=(t>=S[1]&&t<S[2])?Math.sin(t*14)*2.5:0;s+=bigSign(hx+20,860+drop,1.05,-5+sh,'#b0221a');
+  if(t>=S[1]+0.4&&t<S[2]){const q=eb(cl((t-S[1]-0.4)/0.3));s+=`<g transform="translate(720,520) scale(${q})">`+tag(0,0,'VERDECKT DAS HAUS',RED,'#fff',26)+'</g>';}
+  if(t>=S[1]+2.4&&t<S[2]){const q=eb(cl((t-S[1]-2.4)/0.3));s+=`<g transform="translate(720,600) scale(${q})">`+tag(0,0,'1 WOCHE LANG',ORANGE,'#05070c',26)+'</g>';}
+  if(t>=S[7]+0.3&&t<S[8])s+=stampT(t,S[7]+0.9,S[8],'76 % JA',GREEN,720,560,64,-10,1.6);}
+ // Zettel am Fenster ab S5
+ if(t>=S[5]&&t<S[7]){const q=eb(cl((t-S[5]-0.2)/0.4));const big=t<S[6]?1:0;const sc=big?(0.55+1.2*(1-eo(cl((t-S[5]-0.2)/0.5)))):0.48;
+  s+=`<g opacity="${cl(q)}">`+sticker(hx-100,775,sc*1.0,-6)+'</g>';
+  if(t>=S[5]+1.6&&t<S[6]){const r=eo(cl((t-S[5]-1.6)/0.5));s+=`<g opacity="${r}"><line x1="${hx-130}" y1="840" x2="${hx-70}" y2="840" stroke="${YEL}" stroke-width="5"/><line x1="${hx-130}" y1="828" x2="${hx-130}" y2="852" stroke="${YEL}" stroke-width="5"/><line x1="${hx-70}" y1="828" x2="${hx-70}" y2="852" stroke="${YEL}" stroke-width="5"/></g>`+tag(hx-100,880,'7,6 CM',YEL,'#05070c',24,r);}
+  if(t>=S[6]){const q2=eb(cl((t-S[6]-0.1)/0.3));s+=`<g transform="translate(700,560) scale(${q2})">`+bubble(0,0,'KLAR, WARUM NICHT.',GREEN,1,0.9)+'</g>';}}
+ // anderes Thema (S9)
+ if(t>=S[9]&&t<S[10]){const q=eb(cl((t-S[9]-0.3)/0.4));s+=`<g opacity="${cl(q)}">`+sticker(hx-100,775,0.62,-6,'KALIFORNIEN','SAUBER HALTEN','#6fd1ff')+'</g>';}
+ // Ben
+ let pose=Object.assign({},P.stand,{torso:-4,headTilt:-8});let bx=880,by=945,col='#cfd6e6',rot=0;
+ if(t<S[1]&&HV!=='C')pose=Object.assign({},P.stand,{torso:6,headTilt:20,lua:-60,lla:-80,rua:60,rla:80});
+ if(t>=S[2]&&t<S[3]){const k=cl((t-S[2])/1.6);bx=880-230*eo(k);pose=k<1?(Math.floor(t*4)%2?P.walkA:P.walkB):P.reach;}
+ if(t>=S[3]&&t<S[5]){bx=650;pose=P.stand;}
+ if(t>=S[5]&&t<S[7]){bx=560;pose=t<S[6]?P.reach:P.stand;}
+ if(t>=S[7]&&t<S[10]){bx=880;pose=t<S[8]?P.cheer:P.stand;}
+ if(t>=S[10]&&t<S[12]){bx=860;pose=Object.assign({},P.stand,{headTilt:-5});}
+ if(t>=S[12]&&t<PAY){bx=830;const k=cl((t-S[12]-1.2)/1.0);pose=P.blend?P.stand:FIG.mix(P.stand,P.slump,eio(k));col=k>0.5?'#e5a0a0':col;rot=0;}
+ if(t>=PAY){bx=830;pose=t<PAY+0.5?P.reach:P.cheer;col=t<PAY+0.5?col:YEL;}
+ s+=benAt(bx,by,pose,0.52,col,rot,1,false);
+ // Vorsatz-Riesenschild auf Ben (S12)
+ if(t>=S[12]&&t<PAY){const q=eb(cl((t-S[12]-0.2)/0.45));const dr=-500*(1-q);const sq=t>S[12]+1.2?Math.sin(t*18)*3:0;
+  s+=`<g opacity="${cl(q*2)}">`+bigSign(800,770+dr,0.55,4+sq,'#b0221a',['2 STD SPORT','JEDEN TAG!',70])+'</g>';}
+ if(t>=S[11]&&t<S[12]){const q=eb(cl((t-S[11])/0.35));s+=`<g transform="translate(760,610) scale(${q})">`+bubble(0,0,'ICH KÜMMERE MICH.',YEL,1,0.85)+'</g>';}
+ if(t>=PAY){const q=eb(cl((t-PAY-0.15)/0.3));s+=`<g transform="translate(830,${780}) scale(${q})">`+sticker(0,0,0.55,8,'1','LIEGESTÜTZ',GREEN)+'</g>';}
+ return s;}
+// ---------- Panels (unter y 955: zentriert x 465, max 800 breit)
+function doorPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1040,'PALO ALTO, KALIFORNIEN · 1966',30,'#cfd6e6',900);
+ for(let i=0;i<6;i++){const q=eb(cl((t-a-0.2-i*0.15)/0.3));s+=`<g opacity="${cl(q)}">`+mhouse(155+i*124,1250,1.25*q+0.01,0)+'</g>';}
+ const k=cl((t-a-1.2)/1.8);const px=155+k*5*124;s+=`<circle cx="${px}" cy="1300" r="12" fill="${YEL}" opacity="${cl(k*4)}"/>`;
+ s+=txt(465,1370,'Bitte: Schild für 1 Woche in den Garten?',26,'#8a93a3',800,cl((t-a-0.6)/0.3));return s+'</g>';}
+function sevPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1040,'OHNE VORHER-BITTE:',30,'#cfd6e6',900);
+ for(let i=0;i<6;i++){const st=t>=a+0.4+i*0.18?(i===3?1:2):0;s+=mhouse(155+i*124,1250,1.25,st);}
+ s+=txt(465,1360,'17 %',72,ORANGE,900,cl((t-a-1.3)/0.3))+txt(465,1400,'≈ 1 von 6 sagt Ja',26,'#8a93a3',800,cl((t-a-1.5)/0.3));return s+'</g>';}
+function calPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;const k=Math.min(14,Math.floor(cl((t-a-0.2)/1.4)*14));
+ s+=`<rect x="185" y="1050" width="220" height="250" rx="20" fill="${WHITE}"/><rect x="185" y="1050" width="220" height="70" rx="20" fill="${RED}"/><rect x="185" y="1100" width="220" height="20" fill="${RED}"/>`+txt(295,1100,'TAG',34,WHITE,900)+txt(295,1240,'−'+k,96,'#05070c',900);
+ s+=txt(620,1150,'ANDERE',40,WHITE,900,1,'middle')+txt(620,1200,'HÄUSER',40,WHITE,900)+txt(620,1260,'2 WOCHEN',36,YEL,900)+txt(620,1300,'VORHER',36,YEL,900);return s+'</g>';}
+function stickPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;const q=eb(cl((t-a-0.2)/0.4));
+ s+=`<g transform="translate(300,1200) scale(${0.3+1.3*q}) rotate(-6)">`+sticker(0,0,1)+'</g>';
+ s+=txt(620,1150,'ZETTEL',40,WHITE,900)+txt(620,1200,'FÜRS FENSTER',36,WHITE,900)+txt(620,1270,'7,6 × 7,6 CM',36,YEL,900,cl((t-a-1.2)/0.3));
+ if(t>=S[6])s+=txt(620,1330,'KOSTET: NICHTS',30,GREEN,900,cl((t-S[6])/0.3));return s+'</g>';}
+function barsPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`+txt(465,1035,'JA ZUM RIESENSCHILD',30,'#cfd6e6',900);
+ const it=[['OHNE ZETTEL',0.167,ORANGE,0],['MIT ZETTEL (GLEICHES THEMA)',0.76,GREEN,0.5]];if(t>=S[9])it.push(['ZETTEL, ANDERES THEMA',0.47,BLUE,S[9]-a+0.4]);
+ s+=bars(t,a,1095,it,1,520);
+ if(t<S[9]&&t>=a+1.6)s+=stampT(t,a+1.6,S[8],'4,5×',GREEN,760,1225,56,-10,1.6);
+ if(t>=S[9]+1.8)s+=stampT(t,S[9]+1.8,b,'FAST 3×',BLUE,690,1345,48,-10,1.6);
+ return s+'</g>';}
+function mirrorPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ s+=`<rect x="160" y="1030" width="250" height="330" rx="120" fill="#0b1726" stroke="#cfd6e6" stroke-width="10"/>`;
+ const id=cl((t-a-0.8)/0.6);s+=minifig(285,1250,id>0.5?YEL:'#8a93a3',3.2);
+ s+=txt(640,1120,'VORHER:',30,'#8a93a3',900)+txt(640,1165,'„IRGENDWER“',40,'#8a93a3',900);
+ s+=txt(640,1250,'NACHHER:',30,YEL,900,id)+txt(640,1300,'„JEMAND, DER',40,YEL,900,id)+txt(640,1345,'SICH KÜMMERT“',40,YEL,900,id);
+ s+=txt(465,1400,'So erklären es die Forscher',24,'#8a93a3',800);return s+'</g>';}
+function failPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ [['AB MORGEN 2 STD GYM',0],['JEDEN TAG 4 STD LERNEN',0.7],['NIE WIEDER ZUCKER',1.4]].forEach(([l,d],i)=>{const q=eb(cl((t-a-0.3-d)/0.3));const y=1080+i*100;const x2=cl((t-a-2.4-i*0.25)/0.3);
+  s+=`<g opacity="${cl(q)}"><rect x="115" y="${y-48}" width="700" height="76" rx="16" fill="#1a2030"/>`+txt(465,y+4,l,38,WHITE,900)+`<line x1="135" y1="${y-10}" x2="${135+660*x2}" y2="${y-10}" stroke="${RED}" stroke-width="8"/></g>`;});
+ s+=txt(465,1395,'Typische Vorsätze (Beispiele)',24,'#8a93a3',800);return s+'</g>';}
+function stepsPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;
+ [['1','1 LIEGESTÜTZ'],['1','1 SEITE LESEN'],['1','1 SATZ SCHREIBEN']].forEach(([n,l],i)=>{const q=eb(cl((t-a-0.15-i*0.9)/0.35));const y=1085+i*105;
+  s+=`<g opacity="${cl(q)}" transform="translate(${-50*(1-q)},0)">`+sticker(165,y-12,0.62,-5,n,'',GREEN)+txt(240,y+14,l,46,WHITE,900,1,'start')+'</g>';});
+ s+=txt(465,1395,'HEUTE.',36,GREEN,900,cl((t-a-2.8)/0.3));return s+'</g>';}
+function endPanel(t,a,b){const o=env(t,a,b,0.25,0.25);if(o<=0)return'';let s=`<g opacity="${o}">`;const q=eb(cl((t-a-0.1)/0.4));
+ s+=`<g transform="translate(465,1190) scale(${q})">`+sticker(-150,0,1.0,-8,'1','LIEGESTÜTZ',GREEN)+txt(10,20,'→',80,WHITE,900)+`<g transform="translate(170,40) scale(.42)">`+house(0,0,1,1)+'</g></g>';
+ s+=txt(465,1370,'KLEIN ANFANGEN. JEMAND WERDEN.',38,GREEN,900,cl((t-a-0.6)/0.3));return s+'</g>';}
+// ---------- SFX
+window.SFXC=()=>{const c=[[0,'whoosh'],[0.2,'boom'],[0.3,'pop']];
+ c.push([S[1],'whoosh'],[S[1]+0.4,'buzz'],[S[1]+2.4,'pop'],[S[2],'whoosh']);for(let i=0;i<6;i++)c.push([S[2]+0.2+i*0.15,'pop']);c.push([S[2]+1.6,'tick'],[S[2]+1.75,'tick'],[S[2]+1.9,'tick']);
+ c.push([S[3],'whoosh']);for(let i=0;i<6;i++)c.push([S[3]+0.4+i*0.18,i===3?'ding':'buzz']);
+ c.push([S[4],'whoosh']);for(let i=0;i<14;i++)c.push([S[4]+0.2+i*0.1,'tick']);
+ c.push([S[5],'whoosh'],[S[5]+0.3,'pop'],[S[5]+1.6,'tick'],[S[6],'pop'],[S[6]+0.1,'ding']);
+ c.push([S[7],'whoosh'],[S[7]+0.2,'boom'],[S[7]+0.9,'ding'],[S[7]+1.6,'boom']);
+ c.push([S[8],'whoosh'],[S[8]+0.3,'pop'],[S[9],'whoosh'],[S[9]+0.4,'pop'],[S[9]+1.8,'ding']);
+ c.push([S[10],'whoosh'],[S[10]+0.8,'ding'],[S[11],'pop'],[S[12],'whoosh'],[S[12]+0.6,'boom'],[S[12]+2.4,'buzz'],[S[12]+2.65,'buzz'],[S[12]+2.9,'buzz']);
+ for(let k=0;k<12;k++)c.push([E[12]+0.03+k*((PAY-E[12]-0.06)/12),'tick']);
+ c.push([PAY,'boom'],[PAY+0.05,'ding'],[PAY+0.2,'pop'],[S[14],'whoosh']);for(let i=0;i<3;i++)c.push([S[14]+0.15+i*0.9,'pop']);
+ c.push([S[15],'whoosh'],[S[15]+0.3,'ding'],[END,'whoosh'],[END+0.2,'pop'],[END+0.8,'ding']);return c;};
+// ---------- Render
+window.render=function(t){let s=bg((t>=S[12]&&t<PAY)?0.25:0,t>=PAY&&t<END?0.5:0);
+ s+=head();
+ const z=(HV==='B'&&t<S[1])?`translate(420,700) scale(${1.18-0.05*t}) translate(-420,-700)`:'';
+ s+=`<g transform="${z}">`+stageObj(t)+'</g>';
+ let cm={};if(t>=S[1]&&t<S[2])cm={badge:[null,['FAST JEDER',YEL]]};
+ if((HV!=='C'||t>0.6)&&t<S[2]+0.3)s+=cardsW(t,1170,[['JA','KLAR, WARUM NICHT'],['NIEMALS','DAS DING? NEIN.']],env(t,-1,S[2]+0.3,0.001,0.3),cm);
+ s+=panel(t,S[2],S[3])+doorPanel(t,S[2],S[3]);
+ s+=panel(t,S[3],S[4])+sevPanel(t,S[3],S[4]);
+ s+=panel(t,S[4],S[5])+calPanel(t,S[4],S[5]);
+ s+=panel(t,S[5],S[7])+stickPanel(t,S[5],S[7]);
+ s+=panel(t,S[7],S[8])+barsPanel(t,S[7],S[8]);
+ s+=shareTag(t,S[8]+0.05,S[9],'SCHICK DAS JEMANDEM,','DER IMMER ZU GROSS ANFÄNGT.',1190);
+ s+=panel(t,S[9],S[10])+barsPanel(t,S[9],S[10]);
+ s+=panel(t,S[10],S[12])+mirrorPanel(t,S[10],S[12]);
+ s+=panel(t,S[12],PAY)+failPanel(t,S[12],PAY);
+ s+=panel(t,S[14],S[15])+stepsPanel(t,S[14],S[15]);
+ s+=panel(t,S[15],END)+endPanel(t,S[15],END);
+ s+=LH(t,-1,S[1],300,'WÜRDEST DU DIR DAS',80,WHITE)+LH(t,-1,S[1],378,'IN DEN GARTEN STELLEN?',66,YEL);
+ s+=L(t,S[1],S[2],300,'HÄSSLICH. RIESIG.',90,WHITE)+L(t,S[1]+0.5,S[2],378,'EINE GANZE WOCHE.',66,RED);
+ s+=L(t,S[2],S[3],300,'FORSCHER FRAGTEN',86,WHITE)+L(t,S[2]+0.4,S[3],378,'AN ECHTEN HAUSTÜREN.',62,YEL);
+ s+=L(t,S[3],S[4],300,'NUR 17 %',110,WHITE)+L(t,S[3]+0.3,S[4],378,'SAGTEN JA.',72,ORANGE);
+ s+=L(t,S[4],S[5],300,'ANDERE HÄUSER:',90,WHITE)+L(t,S[4]+0.5,S[5],378,'2 WOCHEN VORHER …',68,YEL);
+ s+=L(t,S[5],S[6],300,'… EINE WINZIGE BITTE:',74,WHITE)+L(t,S[5]+0.4,S[6],378,'EIN ZETTELCHEN.',72,YEL);
+ s+=L(t,S[6],S[7],300,'KOSTET NICHTS.',96,WHITE)+L(t,S[6]+0.3,S[7],378,'KLAR, WARUM NICHT.',66,GREEN);
+ s+=L(t,S[7],S[8],300,'DANN DAS SCHILD:',90,WHITE)+L(t,S[7]+0.6,S[8],378,'76 % SAGTEN JA!',76,GREEN);
+ s+=L(t,S[8],S[9],300,'KENNST DU WEN,',90,WHITE)+L(t,S[8]+0.3,S[9],378,'DER ZU GROSS ANFÄNGT?',62,YEL);
+ s+=L(t,S[9],S[10],300,'NOCH VERRÜCKTER:',90,WHITE)+L(t,S[9]+0.5,S[10],378,'ANDERES THEMA REICHT.',62,BLUE);
+ s+=L(t,S[10],S[11],300,'WARUM?',110,WHITE)+L(t,S[10]+0.9,S[11],378,'DU SIEHST DICH ANDERS.',62,YEL);
+ s+=L(t,S[11],S[12],300,'PLÖTZLICH BIST DU',84,WHITE)+L(t,S[11]+0.3,S[12],378,'JEMAND, DER SICH KÜMMERT.',54,YEL);
+ s+=L(t,S[12],PAY,300,'SO SCHEITERN',96,WHITE)+L(t,S[12]+0.8,PAY,378,'DIE MEISTEN VORSÄTZE.',62,RED);
+ if(t>=PAY&&t<S[14]){const o=env(t,PAY,S[14],0.001,0.25),zz=1.5-0.5*eb((t-PAY)/0.35);s+=`<g opacity="${o}" transform="translate(540,300) scale(${zz})">${txt(0,0,'FANG MIT DEM',96,WHITE,900,1,'middle',1)}</g>`+L(t,PAY+0.4,S[14],378,'ZETTEL AN.',84,GREEN);}
+ s+=L(t,S[14],S[15],300,'KLEIN. ABER HEUTE.',90,WHITE)+L(t,S[14]+0.3,S[15],378,'JEDEN TAG EIN JA.',66,GREEN);
+ s+=L(t,S[15],END,300,'DU WIRST, WAS DU',96,WHITE)+L(t,S[15]+0.4,END,378,'DIR IM KLEINEN BEWEIST.',58,GREEN);
+ s+=cpill(t,S[3]+0.3,S[5]-0.1,'HÄTTEST DU JA GESAGT?');
+ s+=SRC(t,S[2],END,'Freedman & Fraser (1966), J. Pers. Soc. Psychol. 4(2), Exp. 2','112 Haushalte · Schild-Zustimmung 16,7 % / 76,0 % / ~47 % (anderes Thema)');
+ s+=endCard(t,END,'SCHICK DAS','JEMANDEM, DER IMMER','ZU GROSS ANFÄNGT.');
+ s+=brand();
+ document.getElementById('stage').innerHTML=s;
+ const fl=document.getElementById('flash');const g=env(t,PAY,PAY+0.7,0.001,0.6);fl.style.background=GREEN;fl.style.opacity=0.38*g;
+};
+render(0);
+</script></body></html>
